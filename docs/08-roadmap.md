@@ -1,26 +1,26 @@
 # Implementation Roadmap
 
-No code has been written yet — this orders the work for when the user approves moving to implementation. Rewritten 2026-08-08 around the confirmed MVP: **catálogo + booking**, deployed on Cloudflare with Supabase as the data layer, growing feature-by-feature afterward.
+Updated 2026-08-08: MVP scaffold is in progress. This orders the work; checkboxes below reflect actual repo state, not intentions. Rewritten around the confirmed MVP: **catálogo + booking**, deployed on Cloudflare with Supabase as the data layer, growing feature-by-feature afterward.
 
 ## Phase 0 — Setup (accounts, not code)
 
-- Create/confirm Cloudflare account (Workers + Pages).
-- Create Supabase project.
-- Create Cal.com account, connect the owner's real calendar, set up event types per duration (30/50/80 min).
-- Resolve the blocking items in [09-open-questions.md](09-open-questions.md) (bank details, MP account, real contact info) — content gaps can ship as placeholders, but account/credential gaps block Phases 4–5 specifically.
+- [ ] Create/confirm Cloudflare account (Workers + Pages) and deploy.
+- [x] Create Supabase project (`dtknnvtljxurtdsqpykj`).
+- [ ] Create Cal.com account, connect the owner's real calendar, set up event types per duration (30/50/80 min).
+- [ ] Resolve the blocking items in [09-open-questions.md](09-open-questions.md) (bank details, MP account, real contact info) — content gaps can ship as placeholders, but account/credential gaps block Phases 4–5 specifically.
 
 ## MVP — Catálogo + Booking
 
 The user's own framing: this pair is "sumamente útil" on its own and is the actual MVP. Everything else is explicitly a next step, not part of this milestone.
 
-1. Scaffold Next.js + TypeScript + Tailwind, deployable via `@opennextjs/cloudflare`.
-2. Brand theme (colors from [01-brand-guide.md](01-brand-guide.md), fonts) + base layout (header/nav, footer, logo).
-3. **Catálogo**: services data model + Servicios page (full price tables + policies) and Home page (hero + featured services, manually flagged for now — see Phase 2) + FAQ, per [02-services-pricing.md](02-services-pricing.md) and [03-sitemap-content.md](03-sitemap-content.md).
-4. **Booking**: Cal.com embed on Turnos ([05-booking-integration.md](05-booking-integration.md)), plus the Cal.com → Worker → Supabase webhook so every confirmed booking creates/updates a `clients` row and a `bookings` row ([10-data-model.md](10-data-model.md)). This is what makes "booking" also deliver the client database in the same milestone, at near-zero extra cost.
-5. Contacto page (form → Resend email + `contact_messages` row in Supabase) and static bank-transfer info block ([06-payments.md](06-payments.md)) — both are cheap to include now since the DB and email plumbing already exist for booking capture.
-6. Cloudflare Turnstile on the contact form.
-7. Privacy notice covering what's collected via booking/contact (see [10-data-model.md](10-data-model.md) "Privacy note" — ships with the `clients` table, not deferred).
-8. Deploy to Cloudflare, connect domain once chosen.
+1. [x] Scaffold Next.js + TypeScript + Tailwind v4, deployable via `@opennextjs/cloudflare`.
+2. [x] Brand theme (colors from [01-brand-guide.md](01-brand-guide.md), fonts) + base layout (header/nav, footer, logo).
+3. [x] **Catálogo**: services data model + Servicios page (full price tables + policies) and Home page (hero + featured services, manually flagged for now — see Phase 2) + FAQ, per [02-services-pricing.md](02-services-pricing.md) and [03-sitemap-content.md](03-sitemap-content.md).
+4. [x] **Booking**: Cal.com embed on Turnos ([05-booking-integration.md](05-booking-integration.md)) — code done, shows a fallback until `NEXT_PUBLIC_CALCOM_LINK` is set. Cal.com → Worker → Supabase webhook route implemented (`app/api/calcom-webhook/route.ts`), so every confirmed booking creates/updates a `clients` row and a `bookings` row ([10-data-model.md](10-data-model.md)) once the real Cal.com account/webhook exist.
+5. [x] Contacto page (form → Resend email + `contact_messages` row in Supabase) and static bank-transfer info block ([06-payments.md](06-payments.md)) — code done; bank fields are placeholders pending real data.
+6. [x] Cloudflare Turnstile support on the contact form (degrades gracefully — works without it until `TURNSTILE_SECRET_KEY` is set).
+7. [x] Privacy notice covering what's collected via booking/contact (see [10-data-model.md](10-data-model.md) "Privacy note") — minimal one-liner shipped; full policy page still pending, see [09-open-questions.md](09-open-questions.md).
+8. [ ] Deploy to Cloudflare, connect domain once chosen — **blocked**: GitHub repo not yet connected (no `gh` CLI on the dev machine), and the SQL migration hasn't been applied to Supabase yet (direct DB host is IPv6-only from this network; need the Session Pooler string).
 
 **MVP explicitly excludes**: gift card generator UI, Mercado Pago checkout, client login/portal, admin dashboard, real "most booked" analytics. All below.
 

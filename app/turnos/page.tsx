@@ -44,6 +44,10 @@ export default function TurnosPage() {
       >
         Coordinar por WhatsApp →
       </a>
+
+      <p className="mt-8 text-xs text-ink/50">
+        Al reservar, tu nombre y contacto se guardan para gestionar el turno. No se comparten con terceros.
+      </p>
     </div>
   );
 }

@@ -93,6 +93,9 @@ export function ContactForm() {
       <Button type="submit" disabled={status === "sending"}>
         {status === "sending" ? "Enviando…" : "Enviar mensaje"}
       </Button>
+      <p className="text-xs text-ink/50">
+        Tus datos se usan únicamente para responder tu consulta y coordinar turnos. No se comparten con terceros.
+      </p>
     </form>
   );
 }

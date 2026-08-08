@@ -1,0 +1,18 @@
+name: Supabase keep-alive
+
+on:
+  schedule:
+    # Every 3 days — comfortably under Supabase's 7-day free-tier pause window.
+    - cron: "0 4 */3 * *"
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /api/keepalive
+        run: |
+          curl -fsS "${SITE_URL}/api/keepalive?secret=${KEEPALIVE_SECRET}"
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          KEEPALIVE_SECRET: ${{ secrets.KEEPALIVE_SECRET }}

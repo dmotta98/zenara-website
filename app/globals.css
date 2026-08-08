@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand palette — see docs/01-brand-guide.md. Only these colors are allowed in the UI. */
+  --color-terracotta: #b5643c;
+  --color-terracotta-dark: #774932;
+  --color-cream: #f4ede4;
+  --color-beige: #f0e4d8;
+  --color-light-brown: #c99b72;
+  --color-ink: #2b211c;
+
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zenara-website",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Keep-alive: /api/keepalive is pinged on a schedule by a GitHub Actions workflow
+  // (.github/workflows/keepalive.yml), not a Cloudflare Cron Trigger — this keeps the
+  // job decoupled from the OpenNext build/worker internals. See docs/07-tech-architecture.md.
+  "vars": {
+    // Non-secret values only. Secrets (SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY,
+    // MP_ACCESS_TOKEN, CALCOM_WEBHOOK_SECRET, TURNSTILE_SECRET_KEY) are set via
+    // `wrangler secret put <NAME>`, never committed here.
+    "NEXT_PUBLIC_CALCOM_LINK": "https://cal.com/zenara"
+  }
+}

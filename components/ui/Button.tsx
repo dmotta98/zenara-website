@@ -30,14 +30,15 @@ export function LinkButton({
   variant = "primary",
   className = "",
   children,
+  ...props
 }: {
   href: string;
   variant?: Variant;
   className?: string;
   children: ReactNode;
-}) {
+} & Omit<ComponentPropsWithoutRef<typeof Link>, "href" | "className" | "children">) {
   return (
-    <Link href={href} className={`${base} ${variantClasses[variant]} ${className}`}>
+    <Link href={href} className={`${base} ${variantClasses[variant]} ${className}`} {...props}>
       {children}
     </Link>
   );

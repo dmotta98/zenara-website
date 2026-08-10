@@ -1,53 +1,68 @@
 import type { Metadata } from "next";
+import { LinkButton } from "@/components/ui/Button";
+import { PageIntro } from "@/components/layout/PageIntro";
+import { TurnosBooking, type DurationLink } from "@/components/turnos/TurnosBooking";
 import { contactInfo } from "@/lib/data/contact-info";
+import { services } from "@/lib/data/services";
 
 export const metadata: Metadata = {
   title: "Turnos — Zenara",
 };
 
+// One Cal.com event type link per session duration, set once the owner's
+// Cal.com account/event types exist. See docs/05-booking-integration.md and
+// docs/09-open-questions.md.
+const calcomLinksByDuration: Record<number, string | undefined> = {
+  30: process.env.NEXT_PUBLIC_CALCOM_LINK_30,
+  50: process.env.NEXT_PUBLIC_CALCOM_LINK_50,
+  80: process.env.NEXT_PUBLIC_CALCOM_LINK_80,
+};
+
 export default function TurnosPage() {
-  // Set via NEXT_PUBLIC_CALCOM_LINK once the owner's Cal.com account/event types exist.
-  // See docs/05-booking-integration.md and docs/09-open-questions.md.
-  const calcomLink = process.env.NEXT_PUBLIC_CALCOM_LINK;
+  const links: DurationLink[] = services.flatMap((service) => {
+    const href = calcomLinksByDuration[service.durationMinutes];
+    if (!href) return [];
+    const calLink = href.replace(/^https?:\/\/cal\.com\//, "");
+    return [{ duration: service.durationMinutes, label: `${service.name} — ${service.durationMinutes} min`, calLink }];
+  });
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="font-serif text-3xl font-semibold text-ink">Coordiná tu turno</h1>
-      <p className="mt-2 text-ink/70">
-        Elegí el servicio y el horario que mejor te quede. Si preferís coordinar por mensaje, escribinos por
-        WhatsApp.
-      </p>
+    <div>
+      {links.length > 0 ? <link rel="preconnect" href="https://cal.com" /> : null}
+      <PageIntro
+        eyebrow="Turnos"
+        title="Coordiná tu turno"
+        description="Elegí el servicio y el horario que mejor te quede. Si preferís coordinar por mensaje, escribinos por WhatsApp."
+      />
 
-      <div className="mt-8 overflow-hidden rounded-3xl ring-1 ring-light-brown/20">
-        {calcomLink ? (
-          <iframe
-            src={calcomLink}
-            title="Calendario de turnos Zenara"
-            className="h-[720px] w-full"
-            loading="lazy"
-          />
+      <div className="mx-auto max-w-3xl px-6 pb-12">
+        {links.length > 0 ? (
+          <TurnosBooking links={links} />
         ) : (
-          <div className="flex h-64 flex-col items-center justify-center gap-3 bg-beige px-6 text-center">
-            <p className="font-medium text-ink">El calendario todavía no está conectado.</p>
-            <p className="text-sm text-ink/60">
-              Escribinos por WhatsApp mientras tanto y coordinamos tu turno directamente.
-            </p>
+          <div className="overflow-hidden rounded-3xl ring-1 ring-light-brown/20">
+            <div className="flex h-64 flex-col items-center justify-center gap-3 bg-beige px-6 text-center">
+              <p className="font-medium text-ink">El calendario todavía no está conectado.</p>
+              <p className="text-sm text-ink/60">
+                Escribinos por WhatsApp mientras tanto y coordinamos tu turno directamente.
+              </p>
+            </div>
           </div>
         )}
+
+        <LinkButton
+          href={contactInfo.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="secondary"
+          className="mt-6"
+        >
+          Coordinar por WhatsApp →
+        </LinkButton>
+
+        <p className="mt-8 text-xs text-ink/50">
+          Al reservar, tu nombre y contacto se guardan para gestionar el turno. No se comparten con terceros.
+        </p>
       </div>
-
-      <a
-        href={contactInfo.whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-6 inline-flex items-center gap-2 text-terracotta hover:text-terracotta-dark font-semibold"
-      >
-        Coordinar por WhatsApp →
-      </a>
-
-      <p className="mt-8 text-xs text-ink/50">
-        Al reservar, tu nombre y contacto se guardan para gestionar el turno. No se comparten con terceros.
-      </p>
     </div>
   );
 }

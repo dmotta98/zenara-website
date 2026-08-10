@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { pingSupabaseKeepAlive } from "@/lib/keepalive";
 
-export const runtime = "edge";
-
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const secret = url.searchParams.get("secret") ?? request.headers.get("x-keepalive-secret");

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import { PriceTable } from "@/components/services/PriceTable";
 import { Accordion } from "@/components/ui/Accordion";
-import { LinkButton } from "@/components/ui/Button";
+import { Section } from "@/components/ui/Section";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { PageIntro } from "@/components/layout/PageIntro";
+import { ServiceCard } from "@/components/services/ServiceCard";
+import { CuponerasGrid } from "@/components/services/CuponerasGrid";
 import { services } from "@/lib/data/services";
 
 export const metadata: Metadata = {
@@ -43,30 +46,45 @@ const policyItems = [
 
 export default function ServiciosPage() {
   return (
-    <div className="mx-auto max-w-5xl px-6 py-12">
-      <h1 className="font-serif text-3xl font-semibold text-ink">Servicios y precios</h1>
-      <p className="mt-2 max-w-2xl text-ink/70">
-        Todos los precios en pesos uruguayos. Elegí la duración y la cuponera que mejor se adapte a tu tratamiento.
-      </p>
+    <div>
+      <PageIntro
+        eyebrow="Servicios y precios"
+        title="Elegí el servicio que mejor te quede"
+        description="Todos los precios en pesos uruguayos."
+      />
 
-      <div className="mt-8 grid gap-6 sm:grid-cols-2">
-        {services.map((service) => (
-          <PriceTable key={service.id} service={service} />
-        ))}
+      <div className="mx-auto max-w-5xl px-6 pb-14">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((service) => (
+            <ServiceCard key={service.id} service={service} />
+          ))}
+        </div>
       </div>
 
-      <div className="mt-10">
-        <LinkButton href="/turnos">Reservar turno</LinkButton>
-      </div>
+      <Section tone="beige">
+        <SectionHeading tone="light" size="lg">
+          Cuponeras: ahorrá comprando por sesiones
+        </SectionHeading>
+        <p className="mt-3 max-w-2xl text-ink/70">
+          Una cuponera es un paquete de sesiones a precio reducido, para usar cuando quieras dentro de su vigencia —
+          no es lo mismo que reservar una sesión suelta.
+        </p>
+        <div className="mt-8">
+          <CuponerasGrid services={services} />
+        </div>
+      </Section>
 
-      <h2 className="mt-16 font-serif text-2xl font-semibold text-ink">
-        Información importante para tu tratamiento
-      </h2>
-      <p className="mt-2 max-w-2xl text-ink/70">
-        En Zenara creemos que el bienestar también se construye a través del compromiso, el respeto por el tiempo de
-        cada persona y una buena comunicación.
-      </p>
-      <div className="mt-6">
+      <Section tone="ink">
+        <SectionHeading tone="dark" size="lg">
+          Información <em className="text-terracotta italic">importante</em> para tu tratamiento
+        </SectionHeading>
+        <p className="mt-3 max-w-2xl text-cream/70">
+          En Zenara creemos que el bienestar también se construye a través del compromiso, el respeto por el tiempo
+          de cada persona y una buena comunicación.
+        </p>
+      </Section>
+
+      <div className="mx-auto max-w-5xl px-6 py-10">
         <Accordion items={policyItems} />
       </div>
     </div>

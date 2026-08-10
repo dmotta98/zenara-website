@@ -14,6 +14,7 @@ Planning-only documentation for the Zenara massage-services website. **No code h
 8. [08-roadmap.md](08-roadmap.md) — **MVP definition (catálogo + booking) and phased plan** from there
 9. [09-open-questions.md](09-open-questions.md) — decisions/content still needed from the owner
 10. [10-data-model.md](10-data-model.md) — Supabase schema, MVP tables vs. later phases
+11. [11-mvp-status.md](11-mvp-status.md) — what's actually built vs. explicitly deferred, as of the current scaffold
 
 ## Decisions confirmed
 

@@ -29,8 +29,13 @@ export default function Header() {
         </nav>
 
         <Link href="/" className="flex items-center justify-center gap-3 sm:justify-self-center">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-terracotta">
-            <Image src="/logo.png" alt="Zenara" width={24} height={24} className="opacity-95" />
+          {/* Image fills the badge edge-to-edge instead of sitting inset on a
+              separate bg-terracotta circle: logo.png has its own solid
+              terracotta fill baked in, and it's a slightly different shade
+              (#a95f3a) than --color-terracotta (#b5643c) — inset on a
+              differently-colored circle, the square edges show through. */}
+          <span className="relative h-10 w-10 overflow-hidden rounded-full">
+            <Image src="/logo.png" alt="Zenara" fill className="object-cover" />
           </span>
           <span className="font-serif text-xl font-semibold text-ink">Zenara</span>
         </Link>

@@ -12,16 +12,16 @@ export default function Footer() {
           </p>
         </div>
         <div>
-          <p className="text-sm font-semibold text-ink">Navegación</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink/70">Navegación</p>
           <ul className="mt-2 space-y-1 text-sm text-ink/70">
             <li><Link href="/servicios" className="hover:text-terracotta">Servicios</Link></li>
             <li><Link href="/turnos" className="hover:text-terracotta">Turnos</Link></li>
-            <li><Link href="/preguntas-frecuentes" className="hover:text-terracotta">F&amp;Q</Link></li>
+            <li><Link href="/preguntas-frecuentes" className="hover:text-terracotta">Preguntas frecuentes</Link></li>
             <li><Link href="/contacto" className="hover:text-terracotta">Contacto</Link></li>
           </ul>
         </div>
         <div>
-          <p className="text-sm font-semibold text-ink">Contacto</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink/70">Contacto</p>
           <ul className="mt-2 space-y-1 text-sm text-ink/70">
             <li>{contactInfo.phoneDisplay}</li>
             <li>{contactInfo.addressDisplay}</li>

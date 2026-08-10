@@ -3,8 +3,6 @@ import { Resend } from "resend";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { verifyTurnstile } from "@/lib/turnstile";
 
-export const runtime = "edge";
-
 type ContactPayload = {
   name?: string;
   email?: string;

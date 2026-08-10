@@ -26,3 +26,9 @@ Thumbs.db
 # claude / tooling caches (local only)
 .atl/
 .claude/settings.local.json
+
+# typescript build cache
+*.tsbuildinfo
+
+# design reference screenshots (not project assets)
+/inspo/

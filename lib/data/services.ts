@@ -9,6 +9,12 @@ export type Service = {
   id: string;
   name: string;
   durationMinutes: number;
+  /**
+   * DRAFT copy — generic placeholder, not sourced from the owner (assets/ only
+   * has pricing/policies, no service descriptions). Needs her review before
+   * launch; don't treat as verified therapeutic/technique claims.
+   */
+  description: string;
   /** Shown on Home as "más elegidos" until real booking data justifies ranking (see docs/08-roadmap.md Phase 3). */
   featured: boolean;
   tiers: SessionTier[];
@@ -20,6 +26,8 @@ export const services: Service[] = [
     id: "masaje-botas-30",
     name: "Masaje / Botas",
     durationMinutes: 30,
+    description:
+      "Una sesión breve que combina masaje manual con presoterapia (botas de compresión), ideal para una pausa corta de relajación y bienestar.",
     featured: true,
     tiers: [
       { sessions: 1, total: 850 },
@@ -32,6 +40,8 @@ export const services: Service[] = [
     id: "masaje-50",
     name: "Masaje",
     durationMinutes: 50,
+    description:
+      "Un masaje de cuerpo completo pensado para aliviar tensión y favorecer la relajación general, con tiempo suficiente para las zonas que más lo necesiten.",
     featured: true,
     tiers: [
       { sessions: 1, total: 1600 },
@@ -44,6 +54,8 @@ export const services: Service[] = [
     id: "masaje-80",
     name: "Masaje",
     durationMinutes: 80,
+    description:
+      "La sesión más extendida, pensada para un trabajo más completo y con más tiempo dedicado a cada zona del cuerpo.",
     featured: false,
     tiers: [
       { sessions: 1, total: 2450 },

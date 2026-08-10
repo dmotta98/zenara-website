@@ -15,6 +15,8 @@
     // Non-secret values only. Secrets (SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY,
     // MP_ACCESS_TOKEN, CALCOM_WEBHOOK_SECRET, TURNSTILE_SECRET_KEY) are set via
     // `wrangler secret put <NAME>`, never committed here.
-    "NEXT_PUBLIC_CALCOM_LINK": "https://cal.com/zenara"
+    "NEXT_PUBLIC_CALCOM_LINK_30": "https://cal.com/zenara/30min",
+    "NEXT_PUBLIC_CALCOM_LINK_50": "https://cal.com/zenara/sesion-de-50-min",
+    "NEXT_PUBLIC_CALCOM_LINK_80": "https://cal.com/zenara/sesion-de-80-min"
   }
 }

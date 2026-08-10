@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { verifyCalcomSignature } from "@/lib/calcom-signature";
 
-export const runtime = "edge";
-
 type CalcomAttendee = { name?: string; email?: string };
 type CalcomWebhookPayload = {
   triggerEvent?: string;

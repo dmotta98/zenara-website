@@ -9,11 +9,31 @@
   --color-light-brown: #c99b72;
   --color-ink: #2b211c;
 
-  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  /* Type system: body (Hanken Grotesk) vs. heading (Fraunces) */
+  --font-body-family: var(--font-sans);
+  --font-body-style: normal;
+  --font-body-weight: 300;
+  --font-body-weight-bold: 700;
+  --font-heading-family: var(--font-serif);
+  --font-heading-style: normal;
+  --font-heading-weight: 400;
+  --font-body-scale: 1;
+  --font-heading-scale: 1;
 }
 
 body {
   background-color: var(--color-cream);
   color: var(--color-ink);
+  font-family: var(--font-body-family);
+  font-style: var(--font-body-style);
+  font-weight: var(--font-body-weight);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading-family);
+  font-style: var(--font-heading-style);
+  font-weight: var(--font-heading-weight);
 }

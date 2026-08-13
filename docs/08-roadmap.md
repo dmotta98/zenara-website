@@ -1,13 +1,13 @@
 # Implementation Roadmap
 
-Updated 2026-08-08: MVP scaffold is in progress. This orders the work; checkboxes below reflect actual repo state, not intentions. Rewritten around the confirmed MVP: **catálogo + booking**, deployed on Cloudflare with Supabase as the data layer, growing feature-by-feature afterward.
+Updated 2026-08-10: MVP is deployed and live. This orders the work; checkboxes below reflect actual repo state, not intentions. Rewritten around the confirmed MVP: **catálogo + booking**, deployed on Cloudflare with Supabase as the data layer, growing feature-by-feature afterward.
 
 ## Phase 0 — Setup (accounts, not code)
 
-- [ ] Create/confirm Cloudflare account (Workers + Pages) and deploy.
-- [x] Create Supabase project (`dtknnvtljxurtdsqpykj`).
-- [ ] Create Cal.com account, connect the owner's real calendar, set up event types per duration (30/50/80 min).
-- [ ] Resolve the blocking items in [09-open-questions.md](09-open-questions.md) (bank details, MP account, real contact info) — content gaps can ship as placeholders, but account/credential gaps block Phases 4–5 specifically.
+- [x] Cloudflare account confirmed, Worker deployed and live.
+- [x] Create Supabase project (`dtknnvtljxurtdsqpykj`) — schema migrated.
+- [x] Create Cal.com account, set up event types per duration (30/50/80 min) — connected, currently against a **test calendar**; swapping in the owner's real calendar is still pending on her.
+- [ ] Resolve the remaining blocking items in [09-open-questions.md](09-open-questions.md) (bank details, real contact info, custom domain, MP account) — content gaps can ship as placeholders, but account/credential gaps block Phases 4–5 specifically.
 
 ## MVP — Catálogo + Booking
 
@@ -20,7 +20,7 @@ The user's own framing: this pair is "sumamente útil" on its own and is the act
 5. [x] Contacto page (form → Resend email + `contact_messages` row in Supabase) and static bank-transfer info block ([06-payments.md](06-payments.md)) — code done; bank fields are placeholders pending real data.
 6. [x] Cloudflare Turnstile support on the contact form (degrades gracefully — works without it until `TURNSTILE_SECRET_KEY` is set).
 7. [x] Privacy notice covering what's collected via booking/contact (see [10-data-model.md](10-data-model.md) "Privacy note") — minimal one-liner shipped; full policy page still pending, see [09-open-questions.md](09-open-questions.md).
-8. [ ] Deploy to Cloudflare, connect domain once chosen — **blocked**: GitHub repo not yet connected (no `gh` CLI on the dev machine), and the SQL migration hasn't been applied to Supabase yet (direct DB host is IPv6-only from this network; need the Session Pooler string).
+8. [x] Deploy to Cloudflare — **live**. Custom domain still pending (site currently on the default Cloudflare subdomain).
 
 **MVP explicitly excludes**: gift card generator UI, Mercado Pago checkout, client login/portal, admin dashboard, real "most booked" analytics. All below.
 
@@ -33,6 +33,8 @@ The user's own framing: this pair is "sumamente útil" on its own and is the act
 10. Replace the manual `featured` flag with a real signal: aggregate `bookings.service_name` counts from Supabase (now that Phase MVP is feeding that table), or use Cloudflare Web Analytics pageviews per service page as a proxy if booking volume is still too low to be meaningful. Pick whichever has enough data once the site has real traffic — don't build this on day one with zero data to rank.
 
 ## Phase 4 — Payments (Mercado Pago checkout)
+
+**Prerequisite (done 2026-08-13)**: automated tests for the webhook-handling code — `verifyCalcomSignature`, `verifyTurnstile`, and the Cal.com webhook upsert flow are covered (`npm test`, 25 tests, see [11-mvp-status.md](11-mvp-status.md)). Extend this same pattern (mock Supabase/external APIs, keep the crypto/signature logic real) to the Mercado Pago webhook when it's built below — don't ship a second money-moving webhook path without the same coverage.
 
 11. Mercado Pago preference + webhook Route Handlers (REST calls, not the Node SDK — see [07-tech-architecture.md](07-tech-architecture.md)), checkout entry points from Servicios/Coupons, `payments` table mirror in Supabase, per [06-payments.md](06-payments.md) and [10-data-model.md](10-data-model.md). Blocked until the owner has a Mercado Pago account and shares credentials via Cloudflare's secret store (never in chat/git).
 

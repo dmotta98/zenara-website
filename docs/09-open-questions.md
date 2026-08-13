@@ -1,6 +1,6 @@
 # Open Questions — needed before/during implementation
 
-These don't block writing more documentation, but they block building the real thing accurately. Updated 2026-08-08 with MVP scaffold progress.
+These don't block writing more documentation, but they block building the real thing accurately. Updated 2026-08-10: password rotated, migration applied, Cloudflare deploy live, Cal.com connected (test calendar).
 
 ## Content (needed for real copy, currently placeholder-able)
 
@@ -21,23 +21,23 @@ These don't block writing more documentation, but they block building the real t
 ## Booking (blocking the MVP going live, code already scaffolded)
 
 - [x] Cal.com confirmed as the provider.
-- [ ] Owner needs to actually create the Cal.com account, connect her calendar, and set up event types (30/50/80 min) — `/turnos` shows a "calendar not connected yet" fallback until `NEXT_PUBLIC_CALCOM_LINK` is set.
-- [ ] Which calendar the owner wants connected for real availability (Google Calendar assumed)
+- [x] Cal.com account created and connected — event types for 30/50/80 min wired via `NEXT_PUBLIC_CALCOM_LINK_30/50/80` (see `wrangler.jsonc`). **Currently pointing at a test calendar, not the owner's real one** — creating/switching to the real Cal.com account+calendar is still pending and depends on the site owner, not a code change.
+- [ ] Which calendar the owner wants connected for real availability (Google Calendar assumed) — open until the real Cal.com account exists.
 - [ ] Does "Botas" (presoterapia) need its own event type/duration distinct from the 30-min massage, or is it always bundled?
-- [ ] Cal.com webhook needs to be configured (event: booking created/cancelled/rescheduled → `https://<domain>/api/calcom-webhook`) with a shared secret set as both `CALCOM_WEBHOOK_SECRET` and in Cal.com's webhook config.
+- [x] Cal.com webhook configured (`BOOKING_CREATED`/`CANCELLED`/`RESCHEDULED` → `/api/calcom-webhook`) with `CALCOM_WEBHOOK_SECRET` set on both sides.
 
 ## Infra/accounts — status after this session
 
-- [x] Cloudflare stack decided (Workers via `@opennextjs/cloudflare`).
+- [x] Cloudflare stack decided (Workers via `@opennextjs/cloudflare`) and **deployed — live**.
 - [x] Supabase project created by the owner: `dtknnvtljxurtdsqpykj`.
-- [ ] **Rotate the Supabase database password** — it was pasted in plain text in chat during setup. Rotate it in Supabase dashboard → Project Settings → Database once convenient; nothing in the repo depends on the old value (see `.env.local`, gitignored).
-- [ ] Need the `SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API) — this, not the DB password, is what the deployed app actually uses (see [07-tech-architecture.md](07-tech-architecture.md)).
-- [ ] Need the **Session Pooler** connection string (Project Settings → Database → Connection string → "Session" mode) to run `npm run db:migrate` locally — the direct `db.<ref>.supabase.co` host is IPv6-only and didn't resolve from the dev machine used in this session. **Migration file exists (`supabase/migrations/0001_mvp_schema.sql`) but has not been applied to the database yet.**
-- [ ] GitHub: repo not yet created/pushed — `gh` CLI isn't installed on the dev machine. Needs either (a) install + `gh auth login`, or (b) owner creates an empty repo at github.com/dmotta98 manually and shares the URL, so `git remote add origin` + push can happen.
-- [ ] Domain name to register and point at Cloudflare
+- [x] Supabase database password rotated (was pasted in chat during initial setup).
+- [x] `SUPABASE_SERVICE_ROLE_KEY` set as a Cloudflare secret — this, not the DB password, is what the deployed app actually uses (see [07-tech-architecture.md](07-tech-architecture.md)).
+- [x] **Migration applied** — `supabase/migrations/0001_mvp_schema.sql` is live on the database (Session Pooler connection issue from the original dev machine was resolved).
+- [x] GitHub repo created and pushed: `github.com/dmotta98/zenara-website`, stable branch `bendito-mockup`.
+- [ ] Domain name to register and point at Cloudflare — site is currently live on a Cloudflare-provided subdomain, custom domain still pending.
 - [ ] Font choice confirmation (serif for wordmark + sans for body, per [01-brand-guide.md](01-brand-guide.md)) — code currently uses Fraunces/Nunito as a placeholder pairing
 - [x] Terracotta `#B5643C` / cream `#F4EDE4` confirmed as final by the owner.
-- [ ] Once deployed: set repo secrets `SITE_URL` and `KEEPALIVE_SECRET` on GitHub (Settings → Secrets → Actions) so `.github/workflows/keepalive.yml` can run, and set the matching `KEEPALIVE_SECRET` in Cloudflare.
+- [ ] Confirm repo secrets `SITE_URL` and `KEEPALIVE_SECRET` are set on GitHub (Settings → Secrets → Actions) so `.github/workflows/keepalive.yml` runs, and that the matching `KEEPALIVE_SECRET` is set in Cloudflare.
 
 ## Data/privacy (blocking the MVP's `clients` table, see [10-data-model.md](10-data-model.md))
 

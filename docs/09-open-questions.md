@@ -5,7 +5,7 @@ These don't block writing more documentation, but they block building the real t
 ## Content (needed for real copy, currently placeholder-able)
 
 - [ ] Business phone / WhatsApp number
-- [ ] Instagram / other social handles
+- [x] Instagram handle — resolved: `@zenara_ccentro` (`lib/data/contact-info.ts`)
 - [ ] Physical address (or confirm it's "a domicilio" / mobile-only, in which case no address is shown)
 - [ ] Owner's full name and short bio/intro copy for Home "about" strip
 - [ ] Any real treatment/space photos to use (nothing in `/assets` currently besides logo + coupon template + policy screenshot + price PDF)

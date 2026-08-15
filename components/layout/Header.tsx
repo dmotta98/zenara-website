@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { LinkButton } from "@/components/ui/Button";
 
 const leftLinks = [
@@ -7,12 +10,19 @@ const leftLinks = [
   { href: "/turnos", label: "Turnos" },
 ];
 
-const rightLinks = [
-  { href: "/preguntas-frecuentes", label: "FAQ" },
-  { href: "/contacto", label: "Contacto" },
-];
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+function navLinkClass(active: boolean) {
+  return active
+    ? "text-xs font-semibold uppercase tracking-wide text-terracotta underline underline-offset-4"
+    : "text-xs font-semibold uppercase tracking-wide text-ink/80 hover:text-terracotta";
+}
 
 export default function Header() {
+  const pathname = usePathname();
+
   return (
     <header className="sticky top-0 z-40 border-b border-light-brown/30 bg-cream/95 backdrop-blur">
       <div className="mx-auto grid max-w-5xl grid-cols-1 items-center px-6 py-4 sm:grid-cols-3">
@@ -21,7 +31,7 @@ export default function Header() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-xs font-semibold uppercase tracking-wide text-ink/80 hover:text-terracotta"
+              className={navLinkClass(isActive(pathname, link.href))}
             >
               {link.label}
             </Link>
@@ -40,16 +50,7 @@ export default function Header() {
           <span className="font-serif text-xl font-semibold text-ink">Zenara</span>
         </Link>
 
-        <div className="hidden items-center justify-end gap-4 border-l border-light-brown/30 pl-4 sm:flex">
-          {rightLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-xs font-semibold uppercase tracking-wide text-ink/80 hover:text-terracotta"
-            >
-              {link.label}
-            </Link>
-          ))}
+        <div className="hidden items-center justify-end sm:flex">
           <LinkButton href="/turnos" variant="primary" className="px-4 py-2 text-xs">
             Reservar turno
           </LinkButton>
@@ -57,11 +58,11 @@ export default function Header() {
       </div>
 
       <nav className="flex items-center gap-4 overflow-x-auto px-6 pb-3 sm:hidden">
-        {[...leftLinks, ...rightLinks].map((link) => (
+        {leftLinks.map((link) => (
           <Link
             key={link.href}
             href={link.href}
-            className="whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-ink/80"
+            className={`whitespace-nowrap ${navLinkClass(isActive(pathname, link.href))}`}
           >
             {link.label}
           </Link>

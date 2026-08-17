@@ -11,10 +11,9 @@ const leftLinks = [
   { href: "/turnos", label: "Turnos" },
 ];
 
-const rightLinks = [
-  { href: "/preguntas-frecuentes", label: "FAQ" },
-  { href: "/contacto", label: "Contacto" },
-];
+// FAQ/Contacto were deliberately dropped from the header (not an accident of
+// the merge) to save space on mobile — they're still reachable from the
+// Footer. Don't re-add them here without checking with Diego first.
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -73,18 +72,11 @@ export function HeaderNav({ isLoggedIn }: { isLoggedIn: boolean }) {
           <span className="font-serif text-xl font-semibold text-ink">Zenara</span>
         </Link>
 
-        <div className="hidden items-center justify-end gap-3 border-l border-light-brown/30 pl-4 sm:flex">
-          {rightLinks.map((link) => (
-            <Link key={link.href} href={link.href} className={navLinkClass(isActive(pathname, link.href))}>
-              {link.label}
-            </Link>
-          ))}
-          {accountSlotDesktop}
-        </div>
+        <div className="hidden items-center justify-end sm:flex">{accountSlotDesktop}</div>
       </div>
 
       <nav className="flex items-center gap-4 overflow-x-auto px-6 pb-3 sm:hidden">
-        {[...leftLinks, ...rightLinks].map((link) => (
+        {leftLinks.map((link) => (
           <Link
             key={link.href}
             href={link.href}

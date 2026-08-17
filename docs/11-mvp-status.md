@@ -65,6 +65,10 @@ Not yet covered (next when this suite grows): the `keepalive` endpoint, `lib/dat
 
 Full detail on each of these lives in [09-open-questions.md](09-open-questions.md).
 
+## In progress — client portal (branch `feature/client-portal`, started 2026-08-13)
+
+Not part of the original MVP scope — this is Phase 5 (see [08-roadmap.md](08-roadmap.md)) starting early. Magic-link login/registro (`/ingresar`), logout, `/portal` (profile + bookings), and the RLS-enabling migration (`0002_client_auth.sql`) are built and covered by tests (`npm test`, 36 tests total). **Not yet merged to `bendito-mockup`, not yet applied/deployed** — still needs: the manual RLS checklist run against the real Supabase project ([10-data-model.md](10-data-model.md)), the migration applied via `npm run db:migrate`, and `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_ANON_KEY` set on Cloudflare. Cuponera balance ("sesiones restantes") is explicitly out of this branch — needs `session_packages`, a separate follow-up.
+
 ## Documentation policy
 
 **Every advance, change, or decision on this project must be reflected in `docs/` in the same session it happens** — Diego works from multiple computers, so `docs/` (not chat history) is the shared source of truth. See [docs/README.md](README.md#documentation-policy) for the full rule.

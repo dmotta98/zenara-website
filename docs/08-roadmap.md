@@ -40,9 +40,15 @@ The user's own framing: this pair is "sumamente útil" on its own and is the act
 
 ## Phase 5 — Client registration / portal
 
-12. Supabase Auth (magic link) for clients to log in.
-13. `session_packages` table + simple owner-side form to record a purchased cuponera against a client (manual entry is fine initially; auto-creation from a Mercado Pago webhook is a nice-to-have once Phase 4 exists).
-14. Client-facing view: "tus próximas sesiones" + "sesiones restantes de tu cuponera" — the first feature that requires real Row Level Security policies (flagged in [10-data-model.md](10-data-model.md), must not be skipped once this phase starts).
+**In progress since 2026-08-13, branch `feature/client-portal`.** Decision made: magic link (not password) — see [10-data-model.md](10-data-model.md) "Auth — client portal" for the reasoning and the RLS manual test checklist.
+
+12. [x] Supabase Auth (magic link) for clients to log in — `/ingresar` (request link) + `app/auth/callback/route.ts` (exchange code, link/create the `clients` row). Login and "registro" are the same action by design.
+13. [x] Logout (Header, redirects to home) and `middleware.ts` protecting `/portal` (redirects to `/ingresar` when there's no session).
+14. [x] `/portal`: client-facing view of their own data — profile (name/phone editable, email read-only) + próximos/pasados turnos from `bookings`, under RLS (not the service-role key). This is the feature that made real Row Level Security policies mandatory, per [10-data-model.md](10-data-model.md) — `clients_select_own`, `clients_update_own`, `bookings_select_own` (migration `0002_client_auth.sql`).
+15. [ ] `session_packages` table + simple owner-side form to record a purchased cuponera against a client (manual entry is fine initially; auto-creation from a Mercado Pago webhook is a nice-to-have once Phase 4 exists) — deferred out of this branch on purpose (see chat 2026-08-13: v1 scope is "datos + turnos", cuponera balance is a follow-up once this ships and gets used).
+16. [ ] "Sesiones restantes de tu cuponera" surfaced in `/portal` — blocked on #15.
+17. [ ] Manual RLS test pass against the real Supabase project (checklist in [10-data-model.md](10-data-model.md)) before merging to `bendito-mockup`.
+18. [x] Migration `0002_client_auth.sql` applied to the live database, `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_ANON_KEY` filled into `wrangler.jsonc` `vars`, and deployed (2026-08-13) — live at `https://zenara-website.mottadie-go.workers.dev`. Not yet merged to `bendito-mockup` — waiting on the RLS checklist below.
 
 ## Phase 6 — Coupon redemption tracking (advanced)
 

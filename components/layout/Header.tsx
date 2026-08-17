@@ -1,76 +1,25 @@
-"use client";
+import { HeaderNav } from "@/components/layout/HeaderNav";
+import { getSupabaseSessionClient } from "@/lib/supabase/server-session";
 
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { LinkButton } from "@/components/ui/Button";
-
-const leftLinks = [
-  { href: "/servicios", label: "Servicios" },
-  { href: "/turnos", label: "Turnos" },
-];
-
-function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+async function getCurrentUser() {
+  try {
+    const supabase = await getSupabaseSessionClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    return user;
+  } catch {
+    // NEXT_PUBLIC_SUPABASE_URL/ANON_KEY not set yet (e.g. local dev before
+    // they're configured) — degrade to a logged-out nav instead of crashing
+    // every page, same pattern as lib/turnstile.ts.
+    return null;
+  }
 }
 
-function navLinkClass(active: boolean) {
-  return active
-    ? "text-xs font-semibold uppercase tracking-wide text-terracotta underline underline-offset-4"
-    : "text-xs font-semibold uppercase tracking-wide text-ink/80 hover:text-terracotta";
-}
-
-export default function Header() {
-  const pathname = usePathname();
-
-  return (
-    <header className="sticky top-0 z-40 border-b border-light-brown/30 bg-cream/95 backdrop-blur">
-      <div className="mx-auto grid max-w-5xl grid-cols-1 items-center px-6 py-4 sm:grid-cols-3">
-        <nav className="hidden items-center gap-4 border-r border-light-brown/30 pr-4 sm:flex">
-          {leftLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={navLinkClass(isActive(pathname, link.href))}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
-        <Link href="/" className="flex items-center justify-center gap-3 sm:justify-self-center">
-          {/* Image fills the badge edge-to-edge instead of sitting inset on a
-              separate bg-terracotta circle: logo.png has its own solid
-              terracotta fill baked in, and it's a slightly different shade
-              (#a95f3a) than --color-terracotta (#b5643c) — inset on a
-              differently-colored circle, the square edges show through. */}
-          <span className="relative h-10 w-10 overflow-hidden rounded-full">
-            <Image src="/logo.png" alt="Zenara" fill className="object-cover" />
-          </span>
-          <span className="font-serif text-xl font-semibold text-ink">Zenara</span>
-        </Link>
-
-        <div className="hidden items-center justify-end sm:flex">
-          <LinkButton href="/turnos" variant="primary" className="px-4 py-2 text-xs">
-            Reservar turno
-          </LinkButton>
-        </div>
-      </div>
-
-      <nav className="flex items-center gap-4 overflow-x-auto px-6 pb-3 sm:hidden">
-        {leftLinks.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={`whitespace-nowrap ${navLinkClass(isActive(pathname, link.href))}`}
-          >
-            {link.label}
-          </Link>
-        ))}
-        <LinkButton href="/turnos" variant="primary" className="ml-auto whitespace-nowrap px-4 py-2 text-xs">
-          Reservar turno
-        </LinkButton>
-      </nav>
-    </header>
-  );
+// Server Component: only this layer can read the session (cookies() is
+// server-only). Everything visual — including the active-link highlight,
+// which needs usePathname() — lives in the client component below.
+export default async function Header() {
+  const user = await getCurrentUser();
+  return <HeaderNav isLoggedIn={!!user} />;
 }

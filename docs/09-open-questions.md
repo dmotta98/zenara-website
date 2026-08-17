@@ -39,6 +39,14 @@ These don't block writing more documentation, but they block building the real t
 - [x] Terracotta `#B5643C` / cream `#F4EDE4` confirmed as final by the owner.
 - [ ] Confirm repo secrets `SITE_URL` and `KEEPALIVE_SECRET` are set on GitHub (Settings → Secrets → Actions) so `.github/workflows/keepalive.yml` runs, and that the matching `KEEPALIVE_SECRET` is set in Cloudflare.
 
+## Email delivery (blocking real launch — discovered 2026-08-13, testing the client portal)
+
+- [ ] **Register the site's own domain** (see "Infra/accounts" above) — this blocks everything below, since Resend requires DNS control of the sending domain to verify it.
+- [ ] Once registered, verify the domain in Resend (SPF/DKIM DNS records).
+- [ ] `RESEND_API_KEY` has never actually been set (checked `.env.local` and the code path — confirmed empty). **The Contacto form has never sent a real email**; it only saves to Supabase's `contact_messages` table and silently no-ops the email step, per its intentional graceful-degradation design. `app/api/contact/route.ts`'s `from: "Zenara <web@zenara.uy>"` is placeholder code written assuming a domain that doesn't exist yet — don't take it as evidence anything is configured.
+- [ ] Once the domain is verified in Resend: set `RESEND_API_KEY` as a Cloudflare secret (`wrangler secret put RESEND_API_KEY`) and `CONTACT_INBOX_EMAIL`, so Contacto actually emails the owner.
+- [ ] Same Resend account then wires into **Supabase Authentication → SMTP Settings** (host `smtp.resend.com`, port `465`, username `resend`, password = the Resend API key) so magic-link emails aren't capped by Supabase's default low-volume email service. Not blocking for now — the default service is enough for testing the client portal (`feature/client-portal`), only matters once there's real client traffic.
+
 ## Data/privacy (blocking the MVP's `clients` table, see [10-data-model.md](10-data-model.md))
 
 - [x] Minimal one-line privacy notice added next to the Contacto form and Turnos page (generic "used only to respond/manage your booking, not shared with third parties").
@@ -49,3 +57,4 @@ These don't block writing more documentation, but they block building the real t
 
 - [ ] Does the owner want to self-edit catalog content later (would push toward a lightweight CMS instead of hardcoded data files)?
 - [ ] Confirm the MVP "simple" gift card flow (download image, arrange payment separately) is enough for now, vs. wanting real redemption-code tracking sooner (Phase 6, see [04-coupons-giftcards.md](04-coupons-giftcards.md))
+- [ ] **Bulk day-off / block a specific date** (raised 2026-08-13, explicitly "think about it, don't build yet"): a way to mark a whole day (e.g. "next Thursday") as unavailable and handle whatever's already booked that day, instead of cancelling bookings one by one. Cal.com already supports blocking a date from taking *new* bookings (date override → mark unavailable); the open part is what should happen to *existing* confirmed bookings on that day — auto-cancel-and-notify vs. surface them for the owner to reschedule manually. Needs a decision before building anything, and probably belongs with Phase 7 (admin dashboard) rather than as a one-off.

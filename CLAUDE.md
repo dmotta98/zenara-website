@@ -20,7 +20,7 @@ Stable branch: `bendito-mockup` (redesigned version, current baseline — not `m
 
 ## Testing
 
-`npm test` runs the Vitest suite (`vitest run`). As of 2026-08-13 it covers `lib/calcom-signature.ts`, `lib/turnstile.ts`, and both `app/api/calcom-webhook` and `app/api/contact` route handlers — mock Supabase/Resend/fetch, keep crypto/signature logic real (see test files for the pattern). Extend this suite instead of skipping tests when touching those files or building Phase 4 (Mercado Pago).
+`npm test` runs the Vitest suite (`vitest run`). As of 2026-08-13 (branch `feature/client-portal`) it's 36 tests covering `lib/calcom-signature.ts`, `lib/turnstile.ts`, `lib/supabase/middleware.ts`, `app/api/calcom-webhook`, `app/api/contact`, and `app/auth/callback` — mock Supabase/Resend/fetch/`@supabase/ssr`, keep crypto/signature logic real (see test files for the pattern). RLS itself isn't covered by Vitest (needs real Postgres) — see the manual checklist in `docs/10-data-model.md`. Extend this suite instead of skipping tests when touching those files or building Phase 4 (Mercado Pago).
 
 ## Known gaps as of 2026-08-13
 

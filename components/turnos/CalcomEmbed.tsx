@@ -10,7 +10,14 @@ import Cal, { getCalApi } from "@calcom/embed-react";
 // on the container ourselves (see docs/05-booking-integration.md).
 const MIN_VISIBLE_MS = 2500;
 
-export function CalcomEmbed({ calLink }: { calLink: string }) {
+export function CalcomEmbed({
+  calLink,
+  prefill,
+}: {
+  calLink: string;
+  /** Skips retyping name/email for a signed-in client (see app/turnos/page.tsx). */
+  prefill?: { name?: string; email?: string };
+}) {
   const [minTimeElapsed, setMinTimeElapsed] = useState(false);
 
   useEffect(() => {
@@ -37,7 +44,15 @@ export function CalcomEmbed({ calLink }: { calLink: string }) {
         <p className="text-sm text-ink/60">Buscando disponibilidad…</p>
       </div>
       <div className={`min-h-[480px] transition-opacity duration-300 ${minTimeElapsed ? "opacity-100" : "opacity-0"}`}>
-        <Cal calLink={calLink} style={{ width: "100%", overflow: "visible" }} config={{ layout: "month_view" }} />
+        <Cal
+          calLink={calLink}
+          style={{ width: "100%", overflow: "visible" }}
+          config={{
+            layout: "month_view",
+            ...(prefill?.name ? { name: prefill.name } : {}),
+            ...(prefill?.email ? { email: prefill.email } : {}),
+          }}
+        />
       </div>
     </div>
   );

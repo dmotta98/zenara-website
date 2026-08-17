@@ -46,6 +46,19 @@ Footer repeats nav + transferencia/bank info + social links + logo.
 - Direct channels: WhatsApp link, phone, Instagram (TBD handles — see [09-open-questions.md](09-open-questions.md)).
 - Address/location if there's a physical space, or "a domicilio" note if it's mobile-only (TBD).
 
+## 8. Ingresar (`/ingresar`) — added `feature/client-portal`, 2026-08-13
+
+- Single email field, magic-link auth (no password). Same page/action serves as login and registro — first login creates the account.
+- On submit: "Te enviamos un link, revisá tu email." No separate confirmation/verification step beyond that.
+- Not in the main nav row — reachable via "Ingresar" (logged out) / "Mi cuenta" (logged in) on the right side of the Header, see [10-data-model.md](10-data-model.md) "Auth — client portal".
+
+## 9. Mi cuenta / Perfil (`/portal`, protected) — added `feature/client-portal`, 2026-08-13
+
+- Requires a session (enforced by `middleware.ts`, redirects to `/ingresar` otherwise).
+- Datos: nombre completo (editable), email (read-only, changes go through Contacto), teléfono (editable).
+- Turnos: próximos y anteriores, read from `bookings` under RLS.
+- v1 scope explicitly excludes cuponera balance ("sesiones restantes") — needs the `session_packages` table, Phase 5 follow-up per [08-roadmap.md](08-roadmap.md).
+
 ## 7. Pagos / Transferencia (section, not necessarily a standalone page)
 
 - Likely lives as a block on Contacto or as its own `/pagos` page, plus a repeatable footer snippet.

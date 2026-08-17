@@ -20,18 +20,24 @@ Superseded 2026-08-08: hosting moved from Vercel to **Cloudflare**, and a real d
 
 Previously the plan had zero backend data because nothing in scope needed persistence. Now the owner explicitly wants a client database. As architect, the call is: **use Supabase for what's genuinely dynamic and owned by this app (clients, bookings synced from Cal.com, later coupon codes) — don't use it to duplicate what a specialized tool already does better** (Cal.com for calendar/availability, Mercado Pago for transaction records). See [10-data-model.md](10-data-model.md) for the actual schema and what's MVP vs. later.
 
-## Environment variables / secrets (set in Cloudflare, never committed)
+## Environment variables / secrets
 
-| Variable | Purpose |
-|---|---|
-| `SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-side (Worker) writes — never exposed to the client |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Client-side reads under Row Level Security, only if/when a client-facing feature needs it (e.g. future client portal) |
-| `MP_ACCESS_TOKEN` | Mercado Pago server-side API access |
-| `RESEND_API_KEY` | Contact form delivery |
-| `NEXT_PUBLIC_CALCOM_LINK` | Cal.com booking page/embed URL |
-| `CALCOM_WEBHOOK_SECRET` | Verify incoming Cal.com webhook signatures before writing to Supabase |
-| `TURNSTILE_SECRET_KEY` / `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Spam protection on public forms |
+**`NEXT_PUBLIC_*` vars are not secrets and don't go through `wrangler secret put`** — Next.js inlines them into the client bundle at *build* time, and `wrangler secret put` only makes a value available at Worker *runtime*, which is too late.
+
+**Correction (2026-08-13, found while testing `feature/client-portal`):** they need to be set in **both** places, not just `wrangler.jsonc`. `wrangler.jsonc`'s `vars` block only reliably reaches server-side Worker runtime code (bindings) — it is *not* proven to populate `process.env` before `opennextjs-cloudflare build` runs the client bundling step. `NEXT_PUBLIC_CALCOM_LINK_30/50/80` sat correctly in `wrangler.jsonc` for a while with the client still showing "calendar not connected," because `.env.local` (what actually feeds `next build`/`opennextjs-cloudflare build` on whatever machine runs the deploy) had them empty. **Whenever a `NEXT_PUBLIC_*` var changes, update it in both `wrangler.jsonc` (`vars`) and `.env.local` before the next `npm run cf:deploy`, and treat "works when the value is only in one of the two" as unverified.** Everything else — real secrets, and server-only non-public config like `SUPABASE_URL` — is set via `wrangler secret put <NAME>`, never committed, and doesn't need to be in `.env.local` for deploys (only for local `npm run dev`).
+
+| Variable | Where it's set | Purpose |
+|---|---|---|
+| `SUPABASE_URL` | `wrangler secret put` | Supabase project URL, server-only, used by the admin/service-role client (`lib/supabase/server.ts`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | `wrangler secret put` | Server-side (Worker) writes — never exposed to the client |
+| `NEXT_PUBLIC_SUPABASE_URL` | `wrangler.jsonc` `vars` | Same project URL, public — used by the browser and by session-scoped Server Components/Route Handlers (`lib/supabase/browser.ts`, `lib/supabase/server-session.ts`, `middleware.ts`) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `wrangler.jsonc` `vars` | Client-side reads/writes under Row Level Security — powers the client portal (`/ingresar`, `/portal`), added `feature/client-portal` 2026-08-13. Safe to commit: RLS protects the data, not secrecy of this key. |
+| `MP_ACCESS_TOKEN` | `wrangler secret put` | Mercado Pago server-side API access |
+| `RESEND_API_KEY` | `wrangler secret put` | Contact form delivery |
+| `NEXT_PUBLIC_CALCOM_LINK_30/50/80` | `wrangler.jsonc` `vars` | Cal.com booking page/embed URLs, one per duration |
+| `CALCOM_WEBHOOK_SECRET` | `wrangler secret put` | Verify incoming Cal.com webhook signatures before writing to Supabase |
+| `TURNSTILE_SECRET_KEY` | `wrangler secret put` | Spam protection, server-side check |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `wrangler.jsonc` `vars` | Spam protection, client-side widget |
 
 ## Suggested folder structure
 

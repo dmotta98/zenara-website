@@ -6,7 +6,13 @@ import { CalcomEmbed } from "@/components/turnos/CalcomEmbed";
 
 export type DurationLink = { duration: number; label: string; calLink: string };
 
-export function TurnosBooking({ links }: { links: DurationLink[] }) {
+export function TurnosBooking({
+  links,
+  prefill,
+}: {
+  links: DurationLink[];
+  prefill?: { name?: string; email?: string };
+}) {
   const [duration, setDuration] = useState(links[0].duration);
   const active = links.find((link) => link.duration === duration) ?? links[0];
 
@@ -21,7 +27,7 @@ export function TurnosBooking({ links }: { links: DurationLink[] }) {
       {/* No rounded/overflow-hidden card here: the embed auto-resizes to
           content height, so clipping it would hide part of the calendar
           instead of letting the page scroll naturally (see CalcomEmbed). */}
-      <CalcomEmbed key={active.duration} calLink={active.calLink} />
+      <CalcomEmbed key={active.duration} calLink={active.calLink} prefill={prefill} />
     </div>
   );
 }

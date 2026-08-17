@@ -1,13 +1,13 @@
 # Implementation Roadmap
 
-Updated 2026-08-08: MVP scaffold is in progress. This orders the work; checkboxes below reflect actual repo state, not intentions. Rewritten around the confirmed MVP: **catálogo + booking**, deployed on Cloudflare with Supabase as the data layer, growing feature-by-feature afterward.
+Updated 2026-08-10: MVP is deployed and live. This orders the work; checkboxes below reflect actual repo state, not intentions. Rewritten around the confirmed MVP: **catálogo + booking**, deployed on Cloudflare with Supabase as the data layer, growing feature-by-feature afterward.
 
 ## Phase 0 — Setup (accounts, not code)
 
-- [ ] Create/confirm Cloudflare account (Workers + Pages) and deploy.
-- [x] Create Supabase project (`dtknnvtljxurtdsqpykj`).
-- [ ] Create Cal.com account, connect the owner's real calendar, set up event types per duration (30/50/80 min).
-- [ ] Resolve the blocking items in [09-open-questions.md](09-open-questions.md) (bank details, MP account, real contact info) — content gaps can ship as placeholders, but account/credential gaps block Phases 4–5 specifically.
+- [x] Cloudflare account confirmed, Worker deployed and live.
+- [x] Create Supabase project (`dtknnvtljxurtdsqpykj`) — schema migrated.
+- [x] Create Cal.com account, set up event types per duration (30/50/80 min) — connected, currently against a **test calendar**; swapping in the owner's real calendar is still pending on her.
+- [ ] Resolve the remaining blocking items in [09-open-questions.md](09-open-questions.md) (bank details, real contact info, custom domain, MP account) — content gaps can ship as placeholders, but account/credential gaps block Phases 4–5 specifically.
 
 ## MVP — Catálogo + Booking
 
@@ -20,7 +20,7 @@ The user's own framing: this pair is "sumamente útil" on its own and is the act
 5. [x] Contacto page (form → Resend email + `contact_messages` row in Supabase) and static bank-transfer info block ([06-payments.md](06-payments.md)) — code done; bank fields are placeholders pending real data.
 6. [x] Cloudflare Turnstile support on the contact form (degrades gracefully — works without it until `TURNSTILE_SECRET_KEY` is set).
 7. [x] Privacy notice covering what's collected via booking/contact (see [10-data-model.md](10-data-model.md) "Privacy note") — minimal one-liner shipped; full policy page still pending, see [09-open-questions.md](09-open-questions.md).
-8. [ ] Deploy to Cloudflare, connect domain once chosen — **blocked**: GitHub repo not yet connected (no `gh` CLI on the dev machine), and the SQL migration hasn't been applied to Supabase yet (direct DB host is IPv6-only from this network; need the Session Pooler string).
+8. [x] Deploy to Cloudflare — **live**. Custom domain still pending (site currently on the default Cloudflare subdomain).
 
 **MVP explicitly excludes**: gift card generator UI, Mercado Pago checkout, client login/portal, admin dashboard, real "most booked" analytics. All below.
 
@@ -34,13 +34,21 @@ The user's own framing: this pair is "sumamente útil" on its own and is the act
 
 ## Phase 4 — Payments (Mercado Pago checkout)
 
+**Prerequisite (done 2026-08-13)**: automated tests for the webhook-handling code — `verifyCalcomSignature`, `verifyTurnstile`, and the Cal.com webhook upsert flow are covered (`npm test`, 25 tests, see [11-mvp-status.md](11-mvp-status.md)). Extend this same pattern (mock Supabase/external APIs, keep the crypto/signature logic real) to the Mercado Pago webhook when it's built below — don't ship a second money-moving webhook path without the same coverage.
+
 11. Mercado Pago preference + webhook Route Handlers (REST calls, not the Node SDK — see [07-tech-architecture.md](07-tech-architecture.md)), checkout entry points from Servicios/Coupons, `payments` table mirror in Supabase, per [06-payments.md](06-payments.md) and [10-data-model.md](10-data-model.md). Blocked until the owner has a Mercado Pago account and shares credentials via Cloudflare's secret store (never in chat/git).
 
 ## Phase 5 — Client registration / portal
 
-12. Supabase Auth (magic link) for clients to log in.
-13. `session_packages` table + simple owner-side form to record a purchased cuponera against a client (manual entry is fine initially; auto-creation from a Mercado Pago webhook is a nice-to-have once Phase 4 exists).
-14. Client-facing view: "tus próximas sesiones" + "sesiones restantes de tu cuponera" — the first feature that requires real Row Level Security policies (flagged in [10-data-model.md](10-data-model.md), must not be skipped once this phase starts).
+**In progress since 2026-08-13, branch `feature/client-portal`.** Decision made: magic link (not password) — see [10-data-model.md](10-data-model.md) "Auth — client portal" for the reasoning and the RLS manual test checklist.
+
+12. [x] Supabase Auth (magic link) for clients to log in — `/ingresar` (request link) + `app/auth/callback/route.ts` (exchange code, link/create the `clients` row). Login and "registro" are the same action by design.
+13. [x] Logout (Header, redirects to home) and `middleware.ts` protecting `/portal` (redirects to `/ingresar` when there's no session).
+14. [x] `/portal`: client-facing view of their own data — profile (name/phone editable, email read-only) + próximos/pasados turnos from `bookings`, under RLS (not the service-role key). This is the feature that made real Row Level Security policies mandatory, per [10-data-model.md](10-data-model.md) — `clients_select_own`, `clients_update_own`, `bookings_select_own` (migration `0002_client_auth.sql`).
+15. [ ] `session_packages` table + simple owner-side form to record a purchased cuponera against a client (manual entry is fine initially; auto-creation from a Mercado Pago webhook is a nice-to-have once Phase 4 exists) — deferred out of this branch on purpose (see chat 2026-08-13: v1 scope is "datos + turnos", cuponera balance is a follow-up once this ships and gets used).
+16. [ ] "Sesiones restantes de tu cuponera" surfaced in `/portal` — blocked on #15.
+17. [ ] Manual RLS test pass against the real Supabase project (checklist in [10-data-model.md](10-data-model.md)) before merging to `bendito-mockup`.
+18. [x] Migration `0002_client_auth.sql` applied to the live database, `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_ANON_KEY` filled into `wrangler.jsonc` `vars`, and deployed (2026-08-13) — live at `https://zenara-website.mottadie-go.workers.dev`. Not yet merged to `bendito-mockup` — waiting on the RLS checklist below.
 
 ## Phase 6 — Coupon redemption tracking (advanced)
 

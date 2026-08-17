@@ -54,8 +54,29 @@ Storing the contact message here (in addition to emailing it) is a small additio
 ### `payments` (Mercado Pago transaction log)
 `id`, `client_id`, `mp_payment_id`, `amount`, `status`, `created_at`. Mercado Pago remains the source of truth for the money itself; this table is just a local mirror for reporting without hitting the MP API every time the owner wants to see recent payments.
 
-### Auth (client portal, phase 3+)
-Supabase Auth (magic link or WhatsApp OTP if available in the client's region) for clients to log in and see their own `bookings` and `session_packages`. This is the point where RLS policies become mandatory (`client_id = auth.uid()`-style row scoping). Also where an **owner/admin role** needs a real definition (a `role` column or a separate `admins` table checked in RLS policies) so the admin dashboard isn't just "whoever has the service role key."
+### Auth — client portal (in progress, branch `feature/client-portal`, started 2026-08-13)
+
+Decision: **magic link, not password**. Reasoning (see chat with Diego): the client history used for promos/cuponera tracking already exists independent of login — it's populated by the Cal.com webhook regardless of whether a client ever creates an account. The portal's auth method only affects how a client views *their own* data, so there's no tracking downside to skipping passwords. Magic link removes an entire class of problems (breach reuse, weak passwords, a forgot-password flow to build/maintain) for a low-traffic single-practitioner site. Can add classic email+password later if traffic/UX demand it — not a one-way door.
+
+Schema change (`supabase/migrations/0002_client_auth.sql`):
+- `clients.auth_user_id uuid unique references auth.users(id) on delete set null` — nullable, because clients created via the Cal.com webhook or the contact form never have to sign up.
+- `clients.source` check constraint widened to allow `'portal'` (a client whose first-ever touchpoint is signing up directly, with no prior booking/contact message).
+- RLS policies added (still deny-by-default otherwise): `clients_select_own` and `clients_update_own` (`auth.uid() = auth_user_id`), `bookings_select_own` (via a join back to the caller's `clients` row).
+
+Linking logic lives in `app/auth/callback/route.ts`: on first login, it looks for an existing `clients` row by `auth_user_id` (repeat login, no-op), then by `email` with `auth_user_id is null` (link an existing Cal.com/contact-form client instead of duplicating), then creates a new row (`source: 'portal'`) as a last resort. This one write uses the **admin/service-role client**, not the caller's session — at that moment the row may not satisfy `clients_update_own`'s RLS check yet, since the link doesn't exist until this write creates it.
+
+#### RLS manual test checklist
+
+Vitest can't exercise real Postgres RLS (it mocks the Supabase client everywhere — see `app/api/calcom-webhook/route.test.ts` etc. for the pattern). Run this by hand against the Supabase project before merging `feature/client-portal`, and again after any RLS policy change:
+
+1. Create two test accounts via `/ingresar` (two different emails) — call them A and B.
+2. As A, confirm `/portal` shows only A's own `clients` row and only A's own `bookings` (seed a booking for both A and B directly in Supabase first, matched by email, to have something to check against).
+3. In the Supabase SQL editor, run a query **as the anon role** (`set role anon;` or via the API with only the anon key, no session) against `clients`/`bookings` and confirm it returns zero rows — deny-by-default must hold with no session at all.
+4. Using A's browser session (devtools → Network → copy the Supabase request), try to fetch B's `clients.id` or `bookings.id` directly — confirm it comes back empty, not just filtered client-side.
+5. Confirm the service-role key (used by `app/api/calcom-webhook/route.ts`, `app/api/contact/route.ts`, `app/auth/callback/route.ts`) still bypasses RLS as expected — those routes must keep working unauthenticated from the caller's perspective (Cal.com/Turnstile don't have a Supabase session).
+
+### Owner/admin role (later — Phase 7, admin dashboard)
+A `role` column or separate `admins` table checked in RLS policies, so the admin dashboard isn't just "whoever has the service role key." Not needed for the client-portal work above, which only ever scopes rows to the calling client's own `auth_user_id`.
 
 ## Privacy note (new responsibility introduced by having a DB)
 

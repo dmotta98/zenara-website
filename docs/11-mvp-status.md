@@ -1,6 +1,6 @@
 # MVP Status — Accomplished vs. Left Outside
 
-Snapshot as of the initial scaffold (repo: `github.com/dmotta98/zenara-website`, commits `c6ba841`, `33ce872`). Cross-check against [08-roadmap.md](08-roadmap.md) for the phase each deferred item belongs to.
+Snapshot as of 2026-08-10 (repo: `github.com/dmotta98/zenara-website`, branch `bendito-mockup`, commit `b9c5301`). Cross-check against [08-roadmap.md](08-roadmap.md) for the phase each deferred item belongs to.
 
 ## Accomplished in this MVP
 
@@ -11,8 +11,8 @@ Snapshot as of the initial scaffold (repo: `github.com/dmotta98/zenara-website`,
 - F&Q page: accordion seeded from `assets/important.png` policies, plus booking/payment basics.
 
 **Booking**
-- Turnos page with a Cal.com iframe embed, env-driven (`NEXT_PUBLIC_CALCOM_LINK`) — shows a WhatsApp fallback until the owner's real Cal.com account/link exists.
-- `POST /api/calcom-webhook`: verifies Cal.com's HMAC signature, upserts a `clients` row and a `bookings` row in Supabase on `BOOKING_CREATED`/`CANCELLED`/`RESCHEDULED`. This is what makes "booking" also deliver the client database, per the architecture decision in [07-tech-architecture.md](07-tech-architecture.md).
+- Turnos page with a Cal.com iframe embed, one link per duration (`NEXT_PUBLIC_CALCOM_LINK_30/50/80`, set in `wrangler.jsonc`) — **connected and live**, currently pointing at a test calendar; switching to the owner's real Cal.com calendar is pending on her, not a code change.
+- `POST /api/calcom-webhook`: verifies Cal.com's HMAC signature, upserts a `clients` row and a `bookings` row in Supabase on `BOOKING_CREATED`/`CANCELLED`/`RESCHEDULED` — **configured and working end to end** against the test calendar. This is what makes "booking" also deliver the client database, per the architecture decision in [07-tech-architecture.md](07-tech-architecture.md).
 
 **Contact & payments (partial)**
 - Contacto page: form UI + `POST /api/contact` — validates input, optionally checks Cloudflare Turnstile, saves to Supabase's `contact_messages`, sends an email via Resend (all three degrade gracefully if their env vars aren't set yet, so the form works in dev with zero config).
@@ -21,11 +21,17 @@ Snapshot as of the initial scaffold (repo: `github.com/dmotta98/zenara-website`,
 
 **Infrastructure**
 - Next.js 15 (App Router) + TypeScript + Tailwind v4, themed to the confirmed brand palette (`#B5643C` terracotta / `#F4EDE4` cream / etc., see [01-brand-guide.md](01-brand-guide.md)).
-- Cloudflare deploy target wired (`@opennextjs/cloudflare`, `wrangler.jsonc`).
-- Supabase schema written (`supabase/migrations/0001_mvp_schema.sql`): `clients`, `bookings`, `contact_messages`, `keepalive_pings`, RLS enabled deny-by-default (service-role only, no browser access).
+- Redesigned (branch `bendito-mockup`, HOM-inspired structural layout) — this is now the selected stable version.
+- **Deployed and live on Cloudflare Workers** (`@opennextjs/cloudflare`, `wrangler.jsonc`) — custom domain still pending, see [09-open-questions.md](09-open-questions.md).
+- Supabase schema written **and applied** (`supabase/migrations/0001_mvp_schema.sql`): `clients`, `bookings`, `contact_messages`, `keepalive_pings`, RLS enabled deny-by-default (service-role only, no browser access).
+- Supabase database password rotated after being pasted in chat during initial setup.
 - Keep-alive job: `GET /api/keepalive` + `.github/workflows/keepalive.yml` (cron every 3 days) to stop Supabase's free-tier project from pausing after 7 days idle.
 - `npm run build` passes clean (types + lint + static generation) as of this snapshot.
-- Git repo pushed to GitHub (private).
+- Git repo pushed to GitHub: `github.com/dmotta98/zenara-website`.
+
+**Catálogo (redesign follow-ups)**
+- Servicios page now separates single sessions from cuponeras (multi-session packs) instead of one combined table.
+- Logo badge color seam and missing favicon fixed.
 
 ## Explicitly left outside the MVP
 
@@ -43,11 +49,26 @@ These were scoped out on purpose, not forgotten — see [08-roadmap.md](08-roadm
 
 ## Still blocking a real production launch (not scope, just unfinished setup)
 
-- Supabase migration not yet applied to the live database — deferred by the user to their personal PC (IPv6/pooler issue on the work machine).
-- Cal.com account not yet created by the owner (`NEXT_PUBLIC_CALCOM_LINK` unset).
-- Bank transfer fields are placeholders (`lib/data/bank-info.ts`).
-- Contact info (phone, WhatsApp, Instagram, address) are placeholders (`lib/data/contact-info.ts`).
-- Cloudflare deploy hasn't happened yet — code has only been verified with `npm run build` locally.
-- Supabase DB password shared in chat during setup still needs rotating.
+- **Test calendar in use on Cal.com** — the owner's real Cal.com account/calendar still needs to be created and swapped in; depends on her, not a code change.
+- Bank transfer fields are placeholders (`lib/data/bank-info.ts`) — must be filled before going live.
+- Contact info (phone, WhatsApp, Instagram, address) are placeholders (`lib/data/contact-info.ts`) — must be filled before going live.
+- Custom domain not yet registered/pointed at Cloudflare — site is live on the default Cloudflare subdomain.
+- No `eslint.config.js` in the repo — `npm run lint` currently fails outright (ESLint v9 needs the flat config format; `eslint-config-next` is installed but never wired up). Pre-existing gap, not introduced by the test work below.
+
+**Tests — started 2026-08-13.** `vitest` + `vite-tsconfig-paths` added as dev dependencies, `npm test` runs the suite. 25 tests across 4 files, all passing, covering the code paths that matter most before Phase 4 (Mercado Pago) touches real money:
+- `lib/calcom-signature.test.ts` — valid/invalid/tampered HMAC signatures, missing header, fails closed with no secret.
+- `lib/turnstile.test.ts` — skip-when-unconfigured, missing token, Cloudflare success/failure responses, fails closed on a non-OK response.
+- `app/api/calcom-webhook/route.test.ts` — signature gate, skips payloads with no bookable attendee, client+booking upsert payloads, `BOOKING_CREATED`/`CANCELLED`/`RESCHEDULED` → status mapping, 500s on Supabase errors. Supabase is mocked (`vi.mock("@/lib/supabase/server")`); the HMAC signing in these tests is real, not mocked.
+- `app/api/contact/route.test.ts` — missing-field validation, Turnstile rejection, happy path (saves + emails), graceful degradation with no `RESEND_API_KEY`, 202 when Resend fails but the message was saved, and resilience when the Supabase write itself throws.
+
+Not yet covered (next when this suite grows): the `keepalive` endpoint, `lib/data/services.ts` price math, and true end-to-end tests against a real (test-mode) Cal.com webhook — planned once Mercado Pago work starts.
 
 Full detail on each of these lives in [09-open-questions.md](09-open-questions.md).
+
+## In progress — client portal (branch `feature/client-portal`, started 2026-08-13)
+
+Not part of the original MVP scope — this is Phase 5 (see [08-roadmap.md](08-roadmap.md)) starting early. Magic-link login/registro (`/ingresar`), logout, `/portal` (profile + bookings), and the RLS-enabling migration (`0002_client_auth.sql`) are built and covered by tests (`npm test`, 36 tests total). **Not yet merged to `bendito-mockup`, not yet applied/deployed** — still needs: the manual RLS checklist run against the real Supabase project ([10-data-model.md](10-data-model.md)), the migration applied via `npm run db:migrate`, and `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_ANON_KEY` set on Cloudflare. Cuponera balance ("sesiones restantes") is explicitly out of this branch — needs `session_packages`, a separate follow-up.
+
+## Documentation policy
+
+**Every advance, change, or decision on this project must be reflected in `docs/` in the same session it happens** — Diego works from multiple computers, so `docs/` (not chat history) is the shared source of truth. See [docs/README.md](README.md#documentation-policy) for the full rule.

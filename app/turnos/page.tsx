@@ -4,6 +4,7 @@ import { PageIntro } from "@/components/layout/PageIntro";
 import { TurnosBooking, type DurationLink } from "@/components/turnos/TurnosBooking";
 import { contactInfo } from "@/lib/data/contact-info";
 import { services } from "@/lib/data/services";
+import { getSupabaseSessionClient } from "@/lib/supabase/server-session";
 
 export const metadata: Metadata = {
   title: "Turnos — Zenara",
@@ -18,7 +19,36 @@ const calcomLinksByDuration: Record<number, string | undefined> = {
   80: process.env.NEXT_PUBLIC_CALCOM_LINK_80,
 };
 
-export default function TurnosPage() {
+// Depends on the caller's own session (to prefill the Cal.com form for a
+// signed-in client) — must run per-request, never prerendered/cached.
+export const dynamic = "force-dynamic";
+
+async function getPrefillFromSession() {
+  try {
+    const supabase = await getSupabaseSessionClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return undefined;
+
+    const { data: client } = await supabase
+      .from("clients")
+      .select("full_name, email")
+      .eq("auth_user_id", user.id)
+      .maybeSingle();
+
+    if (!client) return undefined;
+    return { name: client.full_name || undefined, email: client.email ?? user.email ?? undefined };
+  } catch {
+    // Not logged in / Supabase public env vars not configured yet — booking
+    // still works, it just doesn't prefill. Same degrade pattern as Header.
+    return undefined;
+  }
+}
+
+export default async function TurnosPage() {
+  const prefill = await getPrefillFromSession();
+
   const links: DurationLink[] = services.flatMap((service) => {
     const href = calcomLinksByDuration[service.durationMinutes];
     if (!href) return [];
@@ -37,7 +67,7 @@ export default function TurnosPage() {
 
       <div className="mx-auto max-w-3xl px-6 pb-12">
         {links.length > 0 ? (
-          <TurnosBooking links={links} />
+          <TurnosBooking links={links} prefill={prefill} />
         ) : (
           <div className="overflow-hidden rounded-3xl ring-1 ring-light-brown/20">
             <div className="flex h-64 flex-col items-center justify-center gap-3 bg-beige px-6 text-center">

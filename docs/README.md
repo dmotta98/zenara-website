@@ -28,3 +28,16 @@ Planning-only documentation for the Zenara massage-services website. **No code h
 ## Cost profile
 
 Every service in the MVP stack has a free tier sized well above this project's expected traffic: Cloudflare Workers (100k req/day), Supabase (500 MB DB / 50k MAU), Cal.com (open-source, generous free tier), Resend (3k emails/month free). The only paid item is a domain name. Flagged risk: Supabase free-tier projects pause after 7 days of inactivity — see [07-tech-architecture.md](07-tech-architecture.md).
+
+## Documentation policy
+
+**Rule, not a suggestion**: every advance, change, or decision on this project gets written into `docs/` in the same session it happens, before moving on to the next thing. This applies whether the change is code, an account/infra setup step, a scope decision, or a "we decided X instead of Y."
+
+Why this is a hard rule here specifically: Diego works on this project from multiple computers, and there's no other durable, synced source of truth — chat history doesn't travel between machines, memory doesn't either. `docs/` (committed to git, so it's on every machine after a `git pull`) is the only thing that does.
+
+Practical checklist for any session (human or AI) that touches this project:
+
+- Finished a setup/infra step (deployed, connected an account, rotated a secret, applied a migration)? Update the relevant checkbox in [09-open-questions.md](09-open-questions.md) and the "Accomplished" / "Still blocking" lists in [11-mvp-status.md](11-mvp-status.md) before ending the session.
+- Shipped a feature or a meaningful redesign? Update [08-roadmap.md](08-roadmap.md)'s checkboxes and add a line to [11-mvp-status.md](11-mvp-status.md)'s "Accomplished" section.
+- Made an architecture or scope decision? Add it to the "Decisions confirmed" list above, and to [07-tech-architecture.md](07-tech-architecture.md) or [09-open-questions.md](09-open-questions.md) as appropriate.
+- Don't let a doc's "Updated <date>" line go stale relative to the commits that landed since — if you're not sure a doc is current, check `git log` against the doc's last-updated date before trusting it.

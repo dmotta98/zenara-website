@@ -6,10 +6,10 @@
 -- note about medical_notes being sensitive health data under Uruguay's data
 -- protection law.
 --
--- No RLS changes needed: clients_update_own (0002) already grants a client
--- update access to their own row with no column restriction at the database
--- level — the app layer (components/portal/ProfileForm.tsx) is what scopes
--- which columns actually get written, same pattern as full_name/phone.
+-- No new RLS policy: clients_update_own (0002) already scopes updates to the
+-- client's own row. Which columns a client may update is enforced at the
+-- database level by column grants in 0004_restrict_client_update_columns.sql
+-- (these three columns included), not just by ProfileForm.
 
 alter table clients
   add column if not exists birth_date date,

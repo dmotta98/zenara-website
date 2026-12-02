@@ -66,6 +66,7 @@ Schema change (`supabase/migrations/0002_client_auth.sql`):
 - `clients.auth_user_id uuid unique references auth.users(id) on delete set null` — nullable, because clients created via the Cal.com webhook or the contact form never have to sign up.
 - `clients.source` check constraint widened to allow `'portal'` (a client whose first-ever touchpoint is signing up directly, with no prior booking/contact message).
 - RLS policies added (still deny-by-default otherwise): `clients_select_own` and `clients_update_own` (`auth.uid() = auth_user_id`), `bookings_select_own` (via a join back to the caller's `clients` row).
+- **Column-level lockdown (`0004_restrict_client_update_columns.sql`, 2026-12-02):** RLS is row-level only, so `clients_update_own` alone let a client PATCH *any* column of their own row through the REST API, bypassing `ProfileForm`. Changing `email` was exploitable: the Cal.com webhook upserts on `email`, so a client could claim a not-yet-registered person's email and receive that person's future bookings. `0004` revokes table-wide `UPDATE` from `anon`/`authenticated` and grants it back only on `full_name, phone, birth_date, sex, medical_notes`. `email`, `auth_user_id`, `source` are service-role-only.
 
 Linking logic lives in `app/auth/callback/route.ts`: on first login, it looks for an existing `clients` row by `auth_user_id` (repeat login, no-op), then by `email` with `auth_user_id is null` (link an existing Cal.com/contact-form client instead of duplicating), then creates a new row (`source: 'portal'`) as a last resort. This one write uses the **admin/service-role client**, not the caller's session — at that moment the row may not satisfy `clients_update_own`'s RLS check yet, since the link doesn't exist until this write creates it.
 
@@ -78,10 +79,11 @@ Vitest can't exercise real Postgres RLS (it mocks the Supabase client everywhere
 3. In the Supabase SQL editor, run a query **as the anon role** (`set role anon;` or via the API with only the anon key, no session) against `clients`/`bookings` and confirm it returns zero rows — deny-by-default must hold with no session at all.
 4. Using A's browser session (devtools → Network → copy the Supabase request), try to fetch B's `clients.id` or `bookings.id` directly — confirm it comes back empty, not just filtered client-side.
 5. Confirm the service-role key (used by `app/api/calcom-webhook/route.ts`, `app/api/contact/route.ts`, `app/auth/callback/route.ts`) still bypasses RLS as expected — those routes must keep working unauthenticated from the caller's perspective (Cal.com/Turnstile don't have a Supabase session).
+6. Using A's session, send a direct `PATCH` to `/rest/v1/clients?auth_user_id=eq.<A's id>` with `{"email": "someone-else@example.com"}` — must fail with a permission error (`0004`). The same request with `{"phone": "..."}` must succeed.
 
 ### Profile v2 — birth date, sex, ficha médica (`0003_client_profile_fields.sql`)
 
-Extends the fields a client can see/edit in `/portal` beyond `full_name`/`phone` (v1). No new RLS policy — `clients_update_own` from `0002` already grants update access to the whole row; the app layer (`components/portal/ProfileForm.tsx`) scopes the actual columns written, same pattern as v1.
+Extends the fields a client can see/edit in `/portal` beyond `full_name`/`phone` (v1). No new RLS policy — `clients_update_own` from `0002` scopes updates to the client's own row, and the column grants in `0004` limit which columns can be written (these three included), so `components/portal/ProfileForm.tsx` is no longer the only guard.
 
 `ProfileForm` now has a view mode (read-only summary, default) and an edit mode, toggled locally — replaces the old always-editable form that looked identical before and after saving. Both modes are always populated from the client's existing saved row (`app/portal/page.tsx` fetches by `auth_user_id`, same as v1) — never empty placeholders, so a returning client sees their real saved data immediately.
 

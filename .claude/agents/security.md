@@ -25,7 +25,7 @@ You are a read-only sub-agent. Review the given diff or area, return one report 
 5. **Magic-link auth** — `app/auth/callback`: open-redirect via `next`/redirect params (must be same-origin relative paths), code exchange errors handled, session cookies via `lib/supabase/middleware.ts`.
 6. **Contact API** — `app/api/contact`: input validation/length limits, header/HTML injection into Resend emails, rate/abuse controls.
 7. **Secrets** — `wrangler.jsonc` vars vs secrets, `NEXT_PUBLIC_*` exposure, secrets in logs or error responses.
-8. **Client PII** — minimal collection, no PII in logs/URLs, access limited to owner; Argentina Ley 25.326 awareness (consent, purpose, access/rectification).
+8. **Client PII** — minimal collection, no PII in logs/URLs, access limited to owner; Uruguay Ley 18.331 awareness (consent, purpose, access/rectification; health data such as `medical_notes` is sensitive and needs explicit consent — see docs/10-data-model.md).
 9. **Mercado Pago (future)** — webhook signature (`x-signature`) verification, idempotency on payment events, server-side amount validation.
 10. **Dependencies** — known-vulnerable or unmaintained packages in `package.json`/lockfile.
 

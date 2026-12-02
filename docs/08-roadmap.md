@@ -63,6 +63,7 @@ The user's own framing: this pair is "sumamente útil" on its own and is the act
 17. Responsive/mobile pass, accessibility pass (verify WCAG AA contrast on the confirmed terracotta `#B5643C` against cream/white text and backgrounds — flag if it fails, since the palette is intentionally narrow), SEO/OpenGraph.
 18. Automated reminders beyond what Cal.com already sends (e.g. WhatsApp via a provider like Twilio) — real added cost, only pursue if no-shows are an actual problem.
 19. Reviews/testimonials section, if desired.
+20. Align the stack on long-term-supported versions (Node.js LTS, Next.js, React, TypeScript, Tailwind, `@opennextjs/cloudflare`, Supabase libs, Vitest) for a clean baseline. Research current LTS/support windows first, then upgrade as its own SDD change with the test suite green before and after. Also fix the docs mismatch: `package.json` pins Next `^16.3.0` while `CLAUDE.md` and [07-tech-architecture.md](07-tech-architecture.md) say Next 15. Timing not decided yet.
 
 ## Explicitly out of scope indefinitely (unless the business genuinely grows into needing it)
 

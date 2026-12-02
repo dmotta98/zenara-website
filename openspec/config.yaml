@@ -1,0 +1,59 @@
+schema: spec-driven
+
+context: |
+  Project: zenara-website (private, pre-production, owner-approved).
+  Stack: Next.js (App Router, package.json ^16.3.0; docs say 15) + React 19 + TypeScript + Tailwind v4.
+  Deploy: Cloudflare Workers via @opennextjs/cloudflare. Data/Auth: Supabase (Postgres, RLS).
+  Integrations: Cal.com booking, Resend email, Cloudflare Turnstile. Payments (Mercado Pago) planned.
+  Human source of truth: docs/ (start at docs/README.md). openspec complements docs/, never replaces it.
+  Stable branch: bendito-mockup. Current work branch: feature/client-portal.
+  Rule: sync docs/ in the same session as any code/infra/product change (see CLAUDE.md).
+
+strict_tdd: true
+
+testing:
+  runner:
+    command: npm test
+    framework: vitest (vitest run, environment node, include **/*.test.ts)
+  layers:
+    unit: { available: true, tool: vitest }
+    integration: { available: true, tool: "vitest with mocked Supabase/Resend/fetch (API routes)" }
+    e2e: { available: false, tool: null }
+  coverage: { available: false, command: null, note: "@vitest/coverage-* not installed" }
+  quality:
+    linter: { available: false, command: "npm run lint", note: "KNOWN GAP: no eslint.config.js (ESLint v9 flat config never migrated); command fails" }
+    type_checker: { available: true, command: "npm run typecheck" }
+    formatter: { available: false, command: null }
+  known_gaps:
+    - "npm run lint fails (no eslint.config.js) - recorded, not fixed by init"
+    - "RLS not covered by Vitest; manual checklist in docs/10-data-model.md"
+    - "No E2E tooling, no coverage tooling"
+  baseline: "36 tests (as of 2026-08-13) covering calcom-signature, turnstile, supabase middleware, calcom-webhook, contact, auth callback"
+
+rules:
+  proposal:
+    - Link to relevant docs/ files; state which docs must be updated.
+    - Include rollback plan.
+  specs:
+    - Use Given/When/Then scenarios; reference docs/ decisions instead of duplicating them.
+  design:
+    - Respect stack in docs/07-tech-architecture.md and data model in docs/10-data-model.md.
+    - Cloudflare Workers runtime constraints apply (no Node-only APIs in edge paths).
+  tasks:
+    - Forecast against review budget of 400 changed lines; delivery strategy ask-always.
+    - Include a docs/ sync task (08-roadmap, 11-mvp-status, etc.) for every change.
+  apply:
+    - Strict TDD: write failing test first, then implement; run npm test.
+    - Mock Supabase/Resend/fetch; keep crypto/signature logic real.
+    - Do not touch unrelated uncommitted work.
+  verify:
+    - Run npm test and npm run typecheck. Lint is a known gap; do not fail on it.
+    - RLS changes require the manual checklist in docs/10-data-model.md.
+  archive:
+    - Confirm docs/ is in sync before archiving.
+
+session:
+  execution_mode: interactive
+  artifact_store: openspec
+  delivery_strategy: ask-always
+  review_budget_lines: 400

@@ -24,6 +24,7 @@ Planning-only documentation for the Zenara massage-services website. **No code h
 - Hosting: **Cloudflare Workers** (via `@opennextjs/cloudflare`), not Vercel.
 - Database: **Supabase** (Postgres + Auth + Storage), used for what the app genuinely owns — clients and bookings synced from Cal.com — not to duplicate calendar or transaction data that Cal.com/Mercado Pago already own.
 - **MVP scope = catálogo + booking** (which, via a Cal.com→Supabase webhook, also delivers the client database at near-zero extra cost). Coupons, popularity ranking, Mercado Pago checkout, client portal, coupon redemption tracking, and the admin dashboard are explicit later phases — see [08-roadmap.md](08-roadmap.md).
+- **AI workflow (2026-12-02)**: Spec-Driven Development with the OpenSpec file backend (`openspec/`, committed so it travels between machines; complements `docs/`, never replaces it). Interactive pace, 400-line review budget, Strict TDD on `npm test`. Project-specific subagents live in `.claude/agents/` (`ux-ui`, `researcher`, `security`, all read-only); code changes go through a single writer. The approved design and scope are not changed without the owner's sign-off.
 
 ## Cost profile
 

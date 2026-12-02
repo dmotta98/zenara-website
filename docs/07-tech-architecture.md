@@ -39,6 +39,15 @@ Previously the plan had zero backend data because nothing in scope needed persis
 | `TURNSTILE_SECRET_KEY` | `wrangler secret put` | Spam protection, server-side check |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `wrangler.jsonc` `vars` | Spam protection, client-side widget |
 
+## Environments & deploy (decided 2026-12-02 — planned, not implemented yet)
+
+- **Branches**: `main` = integration baseline. Two long-lived deploy branches cut from `main`: `desa` (testing — rebrandings, photo/video integrations, new sections) and `prod` (real production).
+- **Deploy = push to the branch**: `git push origin main:desa` to test; promote what was tested with `git push origin desa:prod` (preferred over `main:prod`, so prod gets exactly the commits that were tested).
+- **Cloudflare**: two Workers with Workers Builds — `zenara-website` (production branch `prod`) and `zenara-website-desa` (production branch `desa`), each with its own vars/secrets. GitHub auto-deploy to `https://zenara-website.mottadie-go.workers.dev` is already linked (owner confirmed). How Wrangler env config interacts with OpenNext is still to be verified when implementing.
+- **Supabase**: two projects — the current one (`dtknnvtljxurtdsqpykj`) becomes prod, a new free project becomes desa. Keepalive must cover both. Migrations go to desa first, then prod.
+- **Cal.com**: test calendar → desa, owner's real calendar → prod.
+- Tracked as P0 in [08-roadmap.md](08-roadmap.md) "Platform & tooling backlog".
+
 ## Suggested folder structure
 
 ```
@@ -73,4 +82,4 @@ zenara-website/
 
 ## Not decided yet
 
-Domain name, exact fonts, Cloudflare/Supabase account ownership — see [09-open-questions.md](09-open-questions.md).
+Domain name (deliberately last — paid, owner's choice; decided 2026-12-02), exact fonts, Cloudflare/Supabase account ownership — see [09-open-questions.md](09-open-questions.md).

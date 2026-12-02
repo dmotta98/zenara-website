@@ -33,8 +33,9 @@ These don't block writing more documentation, but they block building the real t
 - [x] Supabase database password rotated (was pasted in chat during initial setup).
 - [x] `SUPABASE_SERVICE_ROLE_KEY` set as a Cloudflare secret — this, not the DB password, is what the deployed app actually uses (see [07-tech-architecture.md](07-tech-architecture.md)).
 - [x] **Migration applied** — `supabase/migrations/0001_mvp_schema.sql` is live on the database (Session Pooler connection issue from the original dev machine was resolved).
-- [x] GitHub repo created and pushed: `github.com/dmotta98/zenara-website`, stable branch `bendito-mockup`.
-- [ ] Domain name to register and point at Cloudflare — site is currently live on a Cloudflare-provided subdomain, custom domain still pending.
+- [x] GitHub repo created and pushed: `github.com/dmotta98/zenara-website`. Integration branch is `main` (`bendito-mockup` merged via PR #1, client-portal v1 via PR #2 — verified 2026-12-02); `desa`/`prod` deploy branches planned, see [07-tech-architecture.md](07-tech-architecture.md).
+- [x] **Migrations `0002`–`0004` applied** — 2026-12-02: `npm run db:migrate` showed `0001`–`0003` already applied and applied `0004_restrict_client_update_columns.sql`. Verified via `information_schema`: `authenticated` has column-level `UPDATE` only on `birth_date, full_name, medical_notes, phone, sex`; no table-wide `UPDATE` for `anon`/`authenticated`.
+- [ ] Domain name to register and point at Cloudflare — site is currently live on a Cloudflare-provided subdomain. **Deliberately last** (decided 2026-12-02: paid, owner's choice).
 - [ ] Font choice confirmation (serif for wordmark + sans for body, per [01-brand-guide.md](01-brand-guide.md)) — code currently uses Fraunces/Nunito as a placeholder pairing
 - [x] Terracotta `#B5643C` / cream `#F4EDE4` confirmed as final by the owner.
 - [ ] Confirm repo secrets `SITE_URL` and `KEEPALIVE_SECRET` are set on GitHub (Settings → Secrets → Actions) so `.github/workflows/keepalive.yml` runs, and that the matching `KEEPALIVE_SECRET` is set in Cloudflare.
@@ -45,7 +46,7 @@ These don't block writing more documentation, but they block building the real t
 - [ ] Once registered, verify the domain in Resend (SPF/DKIM DNS records).
 - [ ] `RESEND_API_KEY` has never actually been set (checked `.env.local` and the code path — confirmed empty). **The Contacto form has never sent a real email**; it only saves to Supabase's `contact_messages` table and silently no-ops the email step, per its intentional graceful-degradation design. `app/api/contact/route.ts`'s `from: "Zenara <web@zenara.uy>"` is placeholder code written assuming a domain that doesn't exist yet — don't take it as evidence anything is configured.
 - [ ] Once the domain is verified in Resend: set `RESEND_API_KEY` as a Cloudflare secret (`wrangler secret put RESEND_API_KEY`) and `CONTACT_INBOX_EMAIL`, so Contacto actually emails the owner.
-- [ ] Same Resend account then wires into **Supabase Authentication → SMTP Settings** (host `smtp.resend.com`, port `465`, username `resend`, password = the Resend API key) so magic-link emails aren't capped by Supabase's default low-volume email service. Not blocking for now — the default service is enough for testing the client portal (`feature/client-portal`), only matters once there's real client traffic.
+- [ ] Same Resend account then wires into **Supabase Authentication → SMTP Settings** (host `smtp.resend.com`, port `465`, username `resend`, password = the Resend API key) so magic-link emails aren't capped by Supabase's default low-volume email service. **Correction (2026-12-02):** the built-in service sends ~2 emails/hour and only to Supabase team-member addresses — enough for testing with team members only. Until a domain is verified in Resend and set as custom SMTP, magic-link login cannot be demoed to outsiders. Accepted consequence of doing the domain last.
 
 ## Data/privacy (blocking the MVP's `clients` table, see [10-data-model.md](10-data-model.md))
 

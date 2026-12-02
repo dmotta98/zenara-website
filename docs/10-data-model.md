@@ -13,6 +13,10 @@ Scope discipline: only model what's genuinely owned by this app. Calendar availa
 | `phone` | text | nullable |
 | `created_at` | timestamptz | default `now()` |
 | `source` | text | `'booking'` \| `'contact_form'` \| `'coupon'` (later) — where we first captured them |
+| `auth_user_id` | uuid, unique, nullable | FK → `auth.users(id)`, added in `0002_client_auth.sql` |
+| `birth_date` | date, nullable | added in `0003_client_profile_fields.sql` — stored as a date, not a raw age, so it doesn't go stale |
+| `sex` | text, nullable | added in `0003` — check constraint: `'femenino'` \| `'masculino'` \| `'otro'` \| `null` ("prefiero no decir") |
+| `medical_notes` | text, nullable | added in `0003` — free text, "ficha para tu sesión" so the masseuse knows about pain points/injuries before a new client's first session. **Sensitive health data** — see Privacy note below, this raises the bar on the pending privacy-policy doc |
 
 ### `bookings`
 | Column | Type | Notes |
@@ -75,6 +79,14 @@ Vitest can't exercise real Postgres RLS (it mocks the Supabase client everywhere
 4. Using A's browser session (devtools → Network → copy the Supabase request), try to fetch B's `clients.id` or `bookings.id` directly — confirm it comes back empty, not just filtered client-side.
 5. Confirm the service-role key (used by `app/api/calcom-webhook/route.ts`, `app/api/contact/route.ts`, `app/auth/callback/route.ts`) still bypasses RLS as expected — those routes must keep working unauthenticated from the caller's perspective (Cal.com/Turnstile don't have a Supabase session).
 
+### Profile v2 — birth date, sex, ficha médica (`0003_client_profile_fields.sql`)
+
+Extends the fields a client can see/edit in `/portal` beyond `full_name`/`phone` (v1). No new RLS policy — `clients_update_own` from `0002` already grants update access to the whole row; the app layer (`components/portal/ProfileForm.tsx`) scopes the actual columns written, same pattern as v1.
+
+`ProfileForm` now has a view mode (read-only summary, default) and an edit mode, toggled locally — replaces the old always-editable form that looked identical before and after saving. Both modes are always populated from the client's existing saved row (`app/portal/page.tsx` fetches by `auth_user_id`, same as v1) — never empty placeholders, so a returning client sees their real saved data immediately.
+
+Deferred, not built in this pass: profile photo (`avatar_url`) — needs Supabase Storage (bucket, upload flow, RLS on the bucket), scoped as its own follow-up rather than bundled into this schema change.
+
 ### Owner/admin role (later — Phase 7, admin dashboard)
 A `role` column or separate `admins` table checked in RLS policies, so the admin dashboard isn't just "whoever has the service role key." Not needed for the client-portal work above, which only ever scopes rows to the calling client's own `auth_user_id`.
 
@@ -86,3 +98,5 @@ Storing name/email/phone is personal data. Once `clients` exists, the site needs
 - A data deletion path (even manual — "escribinos para eliminar tus datos" is enough at this scale; doesn't need to be automated for an MVP with a handful of clients).
 
 This isn't optional scope creep — it's a direct consequence of the Supabase decision and should ship alongside the `clients` table, not be deferred indefinitely.
+
+**Escalated by `medical_notes` (2026-08-17):** this column stores health information (pain, injuries, disabilities), a higher-sensitivity category than contact info under Uruguay's data protection law (Ley 18.331) — typically requires explicit, specific consent (not just the general privacy-notice acknowledgment) and tighter access/retention discipline. It's already covered by RLS (`clients_select_own`/`clients_update_own`, deny-by-default otherwise) and never leaves the DB client-side except to the row's own owner, but the still-missing privacy policy needs a line specifically calling this field out before this ships to real clients in production.

@@ -28,11 +28,21 @@ export default async function PortalPage() {
     redirect("/ingresar?next=/portal");
   }
 
-  const { data: client } = await supabase
+  const { data: client, error: clientError } = await supabase
     .from("clients")
-    .select("id, full_name, email, phone")
+    .select("id, full_name, email, phone, birth_date, sex, medical_notes")
     .eq("auth_user_id", user.id)
     .maybeSingle();
+
+  // A query error (e.g. a column that doesn't exist yet because a migration
+  // wasn't applied) used to be silently swallowed here — `client` would just
+  // come back null, identical to "no row yet", and the profile would render
+  // as an empty form with no indication anything was actually wrong. Surface
+  // it instead: log server-side for real diagnosis, and show the client a
+  // banner instead of a confusingly empty-but-editable profile.
+  if (clientError) {
+    console.error("Failed to load client profile for /portal", clientError);
+  }
 
   const { data: bookingsData } = client
     ? await supabase
@@ -56,6 +66,12 @@ export default async function PortalPage() {
       <PageIntro eyebrow="Mi cuenta" title="Tu perfil" description="Tus datos y tus turnos con Zenara." />
 
       <div className="mx-auto max-w-4xl px-6 pb-14">
+        {clientError ? (
+          <p className="mb-6 rounded-xl border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-sm text-terracotta-dark">
+            No pudimos cargar tu perfil completo. Si el problema persiste, escribinos por Contacto.
+          </p>
+        ) : null}
+
         <div className="grid gap-8 sm:grid-cols-2">
           <Card>
             <h2 className="mb-4 text-lg font-semibold text-ink">Tus datos</h2>
@@ -64,6 +80,9 @@ export default async function PortalPage() {
                 full_name: client?.full_name ?? "",
                 email: client?.email ?? user.email ?? null,
                 phone: client?.phone ?? null,
+                birth_date: client?.birth_date ?? null,
+                sex: client?.sex ?? null,
+                medical_notes: client?.medical_notes ?? null,
               }}
             />
           </Card>

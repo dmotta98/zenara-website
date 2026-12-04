@@ -73,10 +73,10 @@ Not product phases — infra and tooling, prioritized. Item 20 (LTS upgrade) sta
 
 **P0**
 - [ ] Create `desa`/`prod` branches + second Worker (`zenara-website-desa`) + second Supabase project, per [07-tech-architecture.md](07-tech-architecture.md) "Environments & deploy".
-- [ ] PR CI workflow: `npm ci`, typecheck, `npm test` (lint excluded until `eslint.config.js` exists).
+- [x] PR CI workflow (2026-12-03, `.github/workflows/ci.yml`, merged via PR #4): `npm ci`, `next typegen`, typecheck, `npm test` on PRs/pushes to `main`/`desa`/`prod` (lint excluded until `eslint.config.js` exists). Note: a Supabase GitHub integration is connected to the repo and posts a "Supabase Preview" check that is skipped (branching is not on the free plan).
 
 **P1**
-- [ ] Branch protection on `prod`/`main`, Dependabot, secret scanning — check repo visibility first (some features are free only on public repos).
+- [x] GitHub hardening (2026-12-03; repo is **public**, so these are free): `main` protected (PR required, `checks` status required, admins included, no force-push/deletion); secret scanning + push protection on (0 alerts in history); Dependabot alerts + security updates on, `.github/dependabot.yml` (weekly grouped minor/patch npm, monthly Actions). Still to do: protect `desa`/`prod` once they exist.
 - [ ] Scheduled DB backup (`pg_dump` via GitHub Actions) — Supabase free tier has no backups.
 - [ ] Move deploy secrets off laptops.
 

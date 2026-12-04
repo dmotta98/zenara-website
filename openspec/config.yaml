@@ -1,7 +1,7 @@
 schema: spec-driven
 
 context: |
-  Project: zenara-website (private, pre-production, owner-approved).
+  Project: zenara-website (public GitHub repo, pre-production, owner-approved).
   Stack: Next.js (App Router, package.json ^16.3.0; docs say 15) + React 19 + TypeScript + Tailwind v4.
   Deploy: Cloudflare Workers via @opennextjs/cloudflare. Data/Auth: Supabase (Postgres, RLS).
   Integrations: Cal.com booking, Resend email, Cloudflare Turnstile. Payments (Mercado Pago) planned.

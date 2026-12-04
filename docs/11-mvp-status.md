@@ -1,6 +1,6 @@
 # MVP Status — Accomplished vs. Left Outside
 
-Snapshot as of 2026-08-10 (repo: `github.com/dmotta98/zenara-website`, branch `bendito-mockup`, commit `b9c5301`). Cross-check against [08-roadmap.md](08-roadmap.md) for the phase each deferred item belongs to.
+Snapshot as of 2026-08-10 (repo: `github.com/dmotta98/zenara-website`, branch `bendito-mockup`, commit `b9c5301`), with later dated updates. **As of 2026-12-02 the integration baseline is `main`** — `bendito-mockup` (PR #1) and client-portal v1 through `e3e717e` (PR #2) are merged into it; newer work lives on `feature/client-portal`. Cross-check against [08-roadmap.md](08-roadmap.md) for the phase each deferred item belongs to.
 
 ## Accomplished in this MVP
 
@@ -21,7 +21,7 @@ Snapshot as of 2026-08-10 (repo: `github.com/dmotta98/zenara-website`, branch `b
 
 **Infrastructure**
 - Next.js 15 (App Router) + TypeScript + Tailwind v4, themed to the confirmed brand palette (`#B5643C` terracotta / `#F4EDE4` cream / etc., see [01-brand-guide.md](01-brand-guide.md)).
-- Redesigned (branch `bendito-mockup`, HOM-inspired structural layout) — this is now the selected stable version.
+- Redesigned (branch `bendito-mockup`, HOM-inspired structural layout) — the selected version, now merged into `main` (PR #1).
 - **Deployed and live on Cloudflare Workers** (`@opennextjs/cloudflare`, `wrangler.jsonc`) — custom domain still pending, see [09-open-questions.md](09-open-questions.md).
 - Supabase schema written **and applied** (`supabase/migrations/0001_mvp_schema.sql`): `clients`, `bookings`, `contact_messages`, `keepalive_pings`, RLS enabled deny-by-default (service-role only, no browser access).
 - Supabase database password rotated after being pasted in chat during initial setup.
@@ -53,7 +53,8 @@ These were scoped out on purpose, not forgotten — see [08-roadmap.md](08-roadm
 - **Test calendar in use on Cal.com** — the owner's real Cal.com account/calendar still needs to be created and swapped in; depends on her, not a code change.
 - Bank transfer fields are placeholders (`lib/data/bank-info.ts`) — must be filled before going live.
 - Contact info (phone, WhatsApp, Instagram, address) are placeholders (`lib/data/contact-info.ts`) — must be filled before going live.
-- Custom domain not yet registered/pointed at Cloudflare — site is live on the default Cloudflare subdomain.
+- Custom domain not yet registered/pointed at Cloudflare — site is live on the default Cloudflare subdomain. Deliberately last (2026-12-02); until then magic-link emails only reach Supabase team-member addresses, see [09-open-questions.md](09-open-questions.md).
+- `desa`/`prod` environments (second Worker + second Supabase project) decided but not set up — see [07-tech-architecture.md](07-tech-architecture.md) and the P0 backlog in [08-roadmap.md](08-roadmap.md).
 - No `eslint.config.js` in the repo — `npm run lint` currently fails outright (ESLint v9 needs the flat config format; `eslint-config-next` is installed but never wired up). Pre-existing gap, not introduced by the test work below.
 
 **Tests — started 2026-08-13.** `vitest` + `vite-tsconfig-paths` added as dev dependencies, `npm test` runs the suite. 25 tests across 4 files, all passing, covering the code paths that matter most before Phase 4 (Mercado Pago) touches real money:
@@ -68,7 +69,11 @@ Full detail on each of these lives in [09-open-questions.md](09-open-questions.m
 
 ## In progress — client portal (branch `feature/client-portal`, started 2026-08-13)
 
-Not part of the original MVP scope — this is Phase 5 (see [08-roadmap.md](08-roadmap.md)) starting early. Magic-link login/registro (`/ingresar`), logout, `/portal` (profile + bookings), and the RLS-enabling migration (`0002_client_auth.sql`) are built and covered by tests (`npm test`, 36 tests total). **Not yet merged to `bendito-mockup`, not yet applied/deployed** — still needs: the manual RLS checklist run against the real Supabase project ([10-data-model.md](10-data-model.md)), the migration applied via `npm run db:migrate`, and `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_ANON_KEY` set on Cloudflare. Cuponera balance ("sesiones restantes") is explicitly out of this branch — needs `session_packages`, a separate follow-up.
+Not part of the original MVP scope — this is Phase 5 (see [08-roadmap.md](08-roadmap.md)) starting early. Magic-link login/registro (`/ingresar`), logout, `/portal` (profile + bookings), and the RLS-enabling migration (`0002_client_auth.sql`) are built, tested (`npm test`), applied to the live Supabase project, and **deployed and live** at `https://zenara-website.mottadie-go.workers.dev`. v1 (through `e3e717e`) is merged to `main` (PR #2). The 5 newer commits on `feature/client-portal` (SDD setup, profile v2, `0004` fix, post-booking panel) still need, before a PR to `main`: (1) the manual RLS two-account checklist incl. new step 6 ([10-data-model.md](10-data-model.md)); (2) an explicit consent line for `medical_notes` (Ley 18.331) — owner-visible copy, needs owner approval; (3) the PR itself. Cuponera balance ("sesiones restantes") is explicitly out of this branch — needs `session_packages`, a separate follow-up.
+
+**Profile v2 (2026-08-17):** `/portal`'s `ProfileForm` redesigned with a view/edit toggle (was a form that looked identical before and after saving) and three new fields — birth date, sex, and a free-text "ficha para tu sesión" (health/injury notes for the masseuse). Migration `0003_client_profile_fields.sql` — applied to the live DB (confirmed 2026-12-02). No new RLS policy needed, but `0004_restrict_client_update_columns.sql` (applied 2026-12-02) limits client writes to `full_name, phone, birth_date, sex, medical_notes` — before it, a client could change their own `email` via the REST API and claim another person's future bookings; that hole was open in production from `0002` until 2026-12-02. Profile photo upload was deliberately deferred — needs Supabase Storage, scoped as its own follow-up. `medical_notes` is sensitive health data — see the escalated privacy note in [10-data-model.md](10-data-model.md), the real privacy policy still needs to be written before this goes in front of real clients.
+
+**Post-booking panel (2026-12-02):** after a successful Cal.com booking, `/turnos` replaces the embed with `components/turnos/PostBookingPanel.tsx`: booking summary plus a pre-filled WhatsApp link to coordinate payment (interim step until Mercado Pago, Phase 4). A "cuponera" checkbox only changes the message text — there is no `session_packages` table to validate against yet. The message/date helpers live in `lib/post-booking.ts` and are covered by unit tests (`lib/post-booking.test.ts`). `CalcomEmbed` now removes its Cal.com listeners on unmount (`cal("off", ...)`) and dedupes the V2/legacy success events by booking uid, so one booking fires the callback once.
 
 ## In progress — desa/prod environments (change `desa-prod-environments`, started 2026-12-04)
 

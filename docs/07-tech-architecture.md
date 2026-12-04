@@ -41,6 +41,16 @@ Previously the plan had zero backend data because nothing in scope needed persis
 
 The table above describes **prod** (manual deploy). The desa Worker does not use `wrangler.jsonc` `vars` or `.env.local` for public values — see below.
 
+## Environments & deploy (decided 2026-12-02 — desa live 2026-12-04, prod connection pending)
+
+- **Branches**: `main` = integration baseline. Two long-lived deploy branches cut from `main`: `desa` (testing — rebrandings, photo/video integrations, new sections) and `prod` (real production).
+- **Deploy = push to the branch**: `git push origin main:desa` to test; promote what was tested with `git push origin desa:prod` (preferred over `main:prod`, so prod gets exactly the commits that were tested).
+- **Cloudflare**: two Workers with Workers Builds — `zenara-website` (production branch `prod`) and `zenara-website-desa` (production branch `desa`), each with its own vars/secrets. **Correction (2026-12-04): the Worker is NOT connected to GitHub — there is no auto-deploy today.** Production is whatever was last deployed by hand with `npm run cf:deploy` (run from a clean, up-to-date `main` checkout, since the build reads `.env.local`). Last manual deploy: 2026-12-04, `main` @ `a6de0bc` (Next 16.4.6 security upgrade, PR #21), version `ae16c266`; previous one was 2026-08-17. How Wrangler env config interacts with OpenNext is still to be verified when implementing.
+- **Supabase**: two projects — the current one (`dtknnvtljxurtdsqpykj`) becomes prod, a new free project becomes desa. Keepalive must cover both. Migrations go to desa first, then prod.
+- **Two migration systems (found 2026-12-04, must be resolved):** the Supabase GitHub integration is connected to the repo and, on every push to `main`, tries to apply `supabase/migrations/` to the live project, tracking them in `supabase_migrations.schema_migrations` — separately from `scripts/migrate.mjs` and its `_migrations` table. It recorded `0001` (idempotent, harmless) and then fails on `0002` ("policy already exists"), so it changes nothing today and shows a red "Supabase Preview" check on `main`. Verified the live DB policies and `0004` column grants are intact. Fix when setting up desa/prod: either adopt the integration as the single system (mark `0002`–`0004` applied with `supabase migration repair --status applied`, one Supabase project per deploy branch) or disable its production deploys and keep `migrate.mjs`.
+- **Cal.com**: test calendar → desa, owner's real calendar → prod.
+- Tracked as P0 in [08-roadmap.md](08-roadmap.md) "Platform & tooling backlog".
+
 ## Desa environment (live since 2026-12-04)
 
 Change `desa-prod-environments`, Unit 1a (plan: `openspec/changes/desa-prod-environments/`).
@@ -85,4 +95,4 @@ zenara-website/
 
 ## Not decided yet
 
-Domain name, exact fonts, Cloudflare/Supabase account ownership — see [09-open-questions.md](09-open-questions.md).
+Domain name (deliberately last — paid, owner's choice; decided 2026-12-02), exact fonts, Cloudflare/Supabase account ownership — see [09-open-questions.md](09-open-questions.md).

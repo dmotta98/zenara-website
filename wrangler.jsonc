@@ -30,5 +30,14 @@
     "NEXT_PUBLIC_CALCOM_LINK_80": "https://cal.com/zenara/sesion-de-80-min",
     "NEXT_PUBLIC_SUPABASE_URL": "https://dtknnvtljxurtdsqpykj.supabase.co",
     "NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR0a25udnRsanh1cnRkc3FweWtqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyMDI3NzYsImV4cCI6MjEwMTc3ODc3Nn0.8e0IKOTSrKhu-Xh8waLUyCUgo9bwyCtA1FKokstNaXk"
+  },
+  "env": {
+    // desa Worker (`opennextjs-cloudflare build/deploy --env=desa`). `vars` is NOT
+    // inherited from the top level, so desa gets only APP_ENV here; NEXT_PUBLIC_*
+    // values come from the desa Worker's build variables. See docs/07-tech-architecture.md.
+    "desa": {
+      "name": "zenara-website-desa",
+      "vars": { "APP_ENV": "desa" }
+    }
   }
 }

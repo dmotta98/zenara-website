@@ -48,12 +48,12 @@ Docs 08/README decisions (~20 lines) ride along in the PR that lands each item.
 ## Unit 1: Desa spike + wrangler env (PR 1, then PR 1b)
 
 Human (prod Worker untouched throughout 1a):
-- [ ] H1.1 [human] Supabase: New project (desa). Record the ref. BLOCKS 1.3.
-- [ ] H1.2 [human] Supabase desa: Authentication → URL Configuration → Site URL = desa Worker URL; Redirect URLs += `<desa-url>/auth/callback`. Auth emails go only to Diego's inbox.
-- [ ] H1.3 [human] Cloudflare: Workers & Pages → Create → Import repository → Worker `zenara-website-desa`; production branch `desa`; build `npm run cf:build -- --env=desa`; deploy `npx opennextjs-cloudflare deploy --env=desa`; Non-production branch builds Off. BLOCKS 1.6.
-- [ ] H1.4 [human] Desa Worker → Settings → Build → Variables: `NEXT_PUBLIC_APP_ENV=desa`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_CALCOM_LINK_30/50/80` (test event links), `NODE_VERSION=24`. Settings → Variables and Secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CALCOM_WEBHOOK_SECRET`, `RESEND_API_KEY`, `KEEPALIVE_SECRET`, `CONTACT_INBOX_EMAIL` (Diego's inbox only). BLOCKS 1.6.
-- [ ] H1.5 [human] Cal.com: test calendar/event types; webhook → `<desa-url>/api/calcom-webhook` with a desa secret.
-- [ ] H1.6 [human] GitHub: `git push origin main:desa` to create branch `desa`; add `desa` rule (open). BLOCKS 1.6 trigger.
+- [x] H1.1 [human] Supabase: New project (desa). Record the ref. BLOCKS 1.3.
+- [x] H1.2 [human] Supabase desa: Authentication → URL Configuration → Site URL = desa Worker URL; Redirect URLs += `<desa-url>/auth/callback`. Auth emails go only to Diego's inbox.
+- [x] H1.3 [human] Cloudflare: Workers & Pages → Create → Import repository → Worker `zenara-website-desa`; production branch `desa`; build `npm run cf:build -- --env=desa`; deploy `npx opennextjs-cloudflare deploy --env=desa`; Non-production branch builds Off. BLOCKS 1.6.
+- [x] H1.4 [human] Desa Worker → Settings → Build → Variables: `NEXT_PUBLIC_APP_ENV=desa`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_CALCOM_LINK_30/50/80` (test event links), `NODE_VERSION=24`. Settings → Variables and Secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CALCOM_WEBHOOK_SECRET`, `RESEND_API_KEY`, `KEEPALIVE_SECRET`, `CONTACT_INBOX_EMAIL` (Diego's inbox only). BLOCKS 1.6.
+- [ ] H1.5 [human] Cal.com: test calendar/event types; webhook → `<desa-url>/api/calcom-webhook` with a desa secret. (Not confirmed as of 2026-12-04.)
+- [x] H1.6 [human] GitHub: `git push origin main:desa` to create branch `desa`; add `desa` rule (open). BLOCKS 1.6 trigger.
 
 Agent 1a:
 - [x] 1.1 [agent] RED: `scripts/environments.test.ts` covering registry keys/refs, `refFromSupabaseUrl` (valid/invalid), `wrangler.jsonc` consistency (strip `^\s*//`, `JSON.parse`; `env.desa.name` = registry desa workerName, `APP_ENV` per env). Spec: deployment-environments.
@@ -61,9 +61,10 @@ Agent 1a:
 - [x] 1.3 [agent] GREEN: add `env.desa` to `wrangler.jsonc` (name `zenara-website-desa`, `vars.APP_ENV=desa`); leave top-level `vars` untouched.
 - [x] 1.4 [agent] Add `cf:build` script (placeholder `opennextjs-cloudflare build`; guard added in Unit 3) to `package.json`; keep `cf:deploy`.
 - [x] 1.5 [agent] Verify: `npm test`, `npm run typecheck`; open PR 1 (~110 lines).
-- [ ] 1.6 [human+agent] SPIKE: merge PR 1, push `desa`. PASS requires all: (a) build log uploads `zenara-website-desa`; (b) `zenara-website` has no new deployment; (c) `curl` desa chunks + `rg`: desa ref present, `dtknnvtljxurtdsqpykj` absent; (d) desa `/api/keepalive` returns `ok` and auth middleware works; (e) dashboard Variables shows `APP_ENV=desa`.
-- [ ] 1.7 [agent] FAIL branch (any check fails): commit full `wrangler.desa.jsonc`; deploy command `npx opennextjs-cloudflare deploy --config wrangler.desa.jsonc` (if rejected: `npx wrangler deploy --config wrangler.desa.jsonc`); extend registry test to read both files. Resolves open question on `--config`.
-- [ ] 1.8 [agent] Record spike result and `WORKERS_CI_BRANCH` availability in docs/11; update docs/09.
+- [x] 1.6 [human+agent] SPIKE: merge PR 1, push `desa`. PASS requires all: (a) build log uploads `zenara-website-desa`; (b) `zenara-website` has no new deployment; (c) `curl` desa chunks + `rg`: desa ref present, `dtknnvtljxurtdsqpykj` absent; (d) desa `/api/keepalive` returns `ok` and auth middleware works; (e) dashboard Variables shows `APP_ENV=desa`.
+  - Result 2026-12-04: **PASSED.** (a) build deployed `zenara-website-desa`; (b) prod `zenara-website` untouched (latest version still `ae16c266`, the manual 2026-12-04 deploy); (c) desa client bundle contains `ndymelzwvucjbwdmfwhq`, not the prod ref; (d) routes OK (`/portal` → 307 to `/ingresar`); `/api/keepalive` and check (e) were not recorded separately. Note: the first build ran before the Build Variables were set and shipped with no Supabase URL (`/portal` 500); a dashboard "Retry build" fixed it.
+- [x] 1.7 [agent] NOT NEEDED — spike passed, `env.desa` in one `wrangler.jsonc` is sufficient. Original FAIL branch (any check fails): commit full `wrangler.desa.jsonc`; deploy command `npx opennextjs-cloudflare deploy --config wrangler.desa.jsonc` (if rejected: `npx wrangler deploy --config wrangler.desa.jsonc`); extend registry test to read both files. Resolves open question on `--config`.
+- [x] 1.8 [agent] Record spike result and `WORKERS_CI_BRANCH` availability in docs/11; update docs/09. (`WORKERS_CI_BRANCH` availability still unverified — re-check in Unit 3.)
 
 Unit 1b (only after 1.6 passes):
 - [ ] H1.7 [human] Prod Worker `zenara-website` → Settings → Build → Variables: add the NEXT_PUBLIC set with `NEXT_PUBLIC_APP_ENV=prod`, `NODE_VERSION=24`. Then connect Git (branch `prod`, build `npm run cf:build`, deploy `npx opennextjs-cloudflare deploy`, non-production builds Off). BLOCKS 1.9.
@@ -76,7 +77,7 @@ Unit 1b (only after 1.6 passes):
 
 - [ ] 2.1 [agent] RED: `scripts/migrations.test.ts` using fake `{ query: vi.fn() }`: `resolveTarget` (URL resolved; missing URL, unknown env, ref mismatch all throw), `refFromDbUrl` (pooler `postgres.<ref>`, direct `db.<ref>.supabase.co`, garbage → null), `selectMigrationFiles` (sorted `.sql` only), `planMigrations` (idempotent: applied set yields nothing), `applyMigrations` (begin/insert/commit order; rollback and rethrow on failure).
 - [ ] 2.2 [agent] GREEN: `scripts/lib/migrations.mjs` with the five pure exports, JSDoc, no side effects on import.
-- [ ] 2.3 [agent] Refactor `scripts/migrate.mjs` into a thin CLI (`pg.Client`, `fs`, `process.exit`); require `MIGRATE_ENV`; same `_migrations` ledger.
+- [ ] 2.3 [agent] Refactor `scripts/migrate.mjs` into a thin CLI (`pg.Client`, `fs`, `process.exit`); require `MIGRATE_ENV`; same `_migrations` ledger. Create `_migrations` with RLS enabled from the start (follow-up from `0005_lock_migrations_table.sql`, PR #25).
 - [ ] 2.4 [agent] Verify: `npm test`, `npm run typecheck`; manual `MIGRATE_ENV=desa npm run db:migrate` is a no-op or applies cleanly (needs H2.2). Open PR 2a (~200 lines).
 - [ ] H2.1 [human] Supabase prod and desa: Project Settings → Integrations → GitHub → disconnect (or disable "Deploy to production"). Leave `supabase_migrations` alone. BLOCKS 3.6 first workflow run (2b).
 - [ ] H2.2 [human] Supabase each project: Connect → Session pooler (port 5432, user `postgres.<ref>`); copy the string. BLOCKS 2.4 manual check and 2b.

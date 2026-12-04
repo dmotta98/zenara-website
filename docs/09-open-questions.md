@@ -38,7 +38,17 @@ These don't block writing more documentation, but they block building the real t
 - [ ] Domain name to register and point at Cloudflare — site is currently live on a Cloudflare-provided subdomain. **Deliberately last** (decided 2026-12-02: paid, owner's choice).
 - [ ] Font choice confirmation (serif for wordmark + sans for body, per [01-brand-guide.md](01-brand-guide.md)) — code currently uses Fraunces/Nunito as a placeholder pairing
 - [x] Terracotta `#B5643C` / cream `#F4EDE4` confirmed as final by the owner.
+- [x] **`_migrations` locked down** (2026-12-04, PR #25): the table had RLS off and full `anon`/`authenticated` grants, so it was readable over the REST API with the public anon key (confirmed HTTP 200 on prod). `0005_lock_migrations_table.sql` enables RLS and revokes all from `anon`/`authenticated`; applied to desa and prod 2026-12-04, anon GET/DELETE now return 401 on both. Follow-up: `migrate.mjs` should create `_migrations` with RLS enabled from the start (Unit 2a).
+- [ ] **Supabase legacy API keys deprecation**: prod still uses the legacy `anon`/`service_role` JWT keys, which Supabase is deprecating (sources say late 2026 / early 2027 — confirm the exact removal date). Desa already runs on the new publishable/secret keys with no code change, so the prod switch is a dashboard + secret swap. Tracked as P1 in [08-roadmap.md](08-roadmap.md).
 - [ ] Confirm repo secrets `SITE_URL` and `KEEPALIVE_SECRET` are set on GitHub (Settings → Secrets → Actions) so `.github/workflows/keepalive.yml` runs, and that the matching `KEEPALIVE_SECRET` is set in Cloudflare.
+
+## Desa/prod environments (change `desa-prod-environments`, updated 2026-12-04)
+
+- [x] Desa Supabase project created: `ndymelzwvucjbwdmfwhq` (us-east-1, session pooler). Migrated manually 2026-12-04 with `node --env-file=.env.desa.local scripts/migrate.mjs` (`.env.desa.local` is local and gitignored, holds the desa session-pooler `SUPABASE_DB_URL`): `0001`–`0005` applied; schema, RLS, policies and `0004` column grants verified identical to prod.
+- [x] Desa Worker `zenara-website-desa` live on Workers Builds (branch `desa`). Spike (task 1.6) passed: `env.desa` in one `wrangler.jsonc` is enough — the `wrangler.desa.jsonc` fallback is not needed.
+- [ ] `WORKERS_CI_BRANCH` availability in Workers Builds still unverified (needed by the Unit 3 env guard).
+- [ ] Cal.com desa webhook (`<desa-url>/api/calcom-webhook` with a desa secret, task H1.5) — not confirmed.
+- [ ] Prod deploys still manual (`npm run cf:deploy` from a clean `main` checkout) until Unit 1b connects `zenara-website` to branch `prod`.
 
 ## Email delivery (blocking real launch — discovered 2026-08-13, testing the client portal)
 

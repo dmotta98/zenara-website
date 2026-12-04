@@ -100,3 +100,15 @@ Not product phases — infra and tooling, prioritized. Item 20 (LTS upgrade) sta
 - Multi-therapist/multi-location support.
 - CMS for non-technical content editing (data files + occasional developer commit is enough at this scale).
 - Multi-language support.
+
+## Platform & tooling — desa/prod environments (added 2026-12-04)
+
+Infra items from change `desa-prod-environments` (plan: `openspec/changes/desa-prod-environments/`). Fold these into the "Platform & tooling backlog" once `feature/client-portal` (PR #3) lands on `main`.
+
+- [x] Desa environment live (Unit 1a, 2026-12-04): Worker `zenara-website-desa` on Workers Builds (branch `desa`) + Supabase project `ndymelzwvucjbwdmfwhq`, migrations `0001`–`0005` applied — see [07-tech-architecture.md](07-tech-architecture.md) "Desa environment".
+- [x] Security fix: `_migrations` locked down (`0005_lock_migrations_table.sql`, PR #25) — RLS on, no `anon`/`authenticated` grants; applied to desa and prod 2026-12-04.
+- [ ] Unit 1b: connect prod Worker `zenara-website` to a `prod` branch (H1.7/H1.8). Until then prod deploys stay manual (`npm run cf:deploy` from a clean `main` checkout).
+- [ ] Unit 2a: `migrate.mjs` must create `_migrations` with RLS enabled from the start (follow-up to `0005`).
+
+**P1**
+- [ ] Migrate prod to the new Supabase API keys (publishable `sb_publishable_…` / secret `sb_secret_…`) before the legacy `anon`/`service_role` keys are removed; desa already validates them (drop-in, no code change). See [09-open-questions.md](09-open-questions.md).

@@ -39,7 +39,9 @@ Previously the plan had zero backend data because nothing in scope needed persis
 | `TURNSTILE_SECRET_KEY` | `wrangler secret put` | Spam protection, server-side check |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `wrangler.jsonc` `vars` | Spam protection, client-side widget |
 
-## Environments & deploy (decided 2026-12-02 — planned, not implemented yet)
+The table above describes **prod** (manual deploy). The desa Worker does not use `wrangler.jsonc` `vars` or `.env.local` for public values — see below.
+
+## Environments & deploy (decided 2026-12-02 — desa live 2026-12-04, prod connection pending)
 
 - **Branches**: `main` = integration baseline. Two long-lived deploy branches cut from `main`: `desa` (testing — rebrandings, photo/video integrations, new sections) and `prod` (real production).
 - **Deploy = push to the branch**: `git push origin main:desa` to test; promote what was tested with `git push origin desa:prod` (preferred over `main:prod`, so prod gets exactly the commits that were tested).
@@ -48,6 +50,16 @@ Previously the plan had zero backend data because nothing in scope needed persis
 - **Two migration systems (found 2026-12-04, must be resolved):** the Supabase GitHub integration is connected to the repo and, on every push to `main`, tries to apply `supabase/migrations/` to the live project, tracking them in `supabase_migrations.schema_migrations` — separately from `scripts/migrate.mjs` and its `_migrations` table. It recorded `0001` (idempotent, harmless) and then fails on `0002` ("policy already exists"), so it changes nothing today and shows a red "Supabase Preview" check on `main`. Verified the live DB policies and `0004` column grants are intact. Fix when setting up desa/prod: either adopt the integration as the single system (mark `0002`–`0004` applied with `supabase migration repair --status applied`, one Supabase project per deploy branch) or disable its production deploys and keep `migrate.mjs`.
 - **Cal.com**: test calendar → desa, owner's real calendar → prod.
 - Tracked as P0 in [08-roadmap.md](08-roadmap.md) "Platform & tooling backlog".
+
+## Desa environment (live since 2026-12-04)
+
+Change `desa-prod-environments`, Unit 1a (plan: `openspec/changes/desa-prod-environments/`).
+
+- **Worker**: `zenara-website-desa` — https://zenara-website-desa.mottadie-go.workers.dev. Defined as `env.desa` in the single `wrangler.jsonc` (spike task 1.6 passed 2026-12-04, so no separate `wrangler.desa.jsonc` is needed).
+- **Deploy**: Cloudflare Workers Builds, connected to branch `desa` (created from `main` @ `cd440f4`). Build `npm run cf:build -- --env=desa`, deploy `npx opennextjs-cloudflare deploy --env=desa`, non-production branch builds Off. Deploy = push to `desa`.
+- **Build variables** (`NEXT_PUBLIC_*`, `NEXT_PUBLIC_APP_ENV=desa`, `NODE_VERSION=24`) live in the Worker's **Settings → Build → Variables**, not Variables and Secrets. They must be set *before* the build: the first desa build ran without them and shipped with no Supabase URL (`/portal` returned 500) until a dashboard "Retry build". Runtime secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, etc.) are set per Worker in Settings → Variables and Secrets.
+- **Supabase**: separate project `ndymelzwvucjbwdmfwhq` (us-east-1, reached via the session pooler for migrations). It uses Supabase's **new API keys**: the publishable key (`sb_publishable_…`) as `NEXT_PUBLIC_SUPABASE_ANON_KEY` and the secret key (`sb_secret_…`) as `SUPABASE_SERVICE_ROLE_KEY`. Drop-in with supabase-js 2.112 / `@supabase/ssr` 0.12, no code change. Prod still uses the legacy `anon`/`service_role` JWT keys — migration tracked in [08-roadmap.md](08-roadmap.md).
+- **Prod is unchanged**: `zenara-website` is still deployed manually (`npm run cf:deploy` from a clean `main` checkout) until Unit 1b connects it to a `prod` branch.
 
 ## Suggested folder structure
 

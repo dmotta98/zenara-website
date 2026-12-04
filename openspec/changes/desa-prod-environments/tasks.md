@@ -56,11 +56,11 @@ Human (prod Worker untouched throughout 1a):
 - [ ] H1.6 [human] GitHub: `git push origin main:desa` to create branch `desa`; add `desa` rule (open). BLOCKS 1.6 trigger.
 
 Agent 1a:
-- [ ] 1.1 [agent] RED: `scripts/environments.test.ts` covering registry keys/refs, `refFromSupabaseUrl` (valid/invalid), `wrangler.jsonc` consistency (strip `^\s*//`, `JSON.parse`; `env.desa.name` = registry desa workerName, `APP_ENV` per env). Spec: deployment-environments.
-- [ ] 1.2 [agent] GREEN: `scripts/lib/environments.mjs` (registry + `refFromSupabaseUrl`); prod ref `dtknnvtljxurtdsqpykj`, desa ref from H1.1.
-- [ ] 1.3 [agent] GREEN: add `env.desa` to `wrangler.jsonc` (name `zenara-website-desa`, `vars.APP_ENV=desa`); leave top-level `vars` untouched.
-- [ ] 1.4 [agent] Add `cf:build` script (placeholder `opennextjs-cloudflare build`; guard added in Unit 3) to `package.json`; keep `cf:deploy`.
-- [ ] 1.5 [agent] Verify: `npm test`, `npm run typecheck`; open PR 1 (~110 lines).
+- [x] 1.1 [agent] RED: `scripts/environments.test.ts` covering registry keys/refs, `refFromSupabaseUrl` (valid/invalid), `wrangler.jsonc` consistency (strip `^\s*//`, `JSON.parse`; `env.desa.name` = registry desa workerName, `APP_ENV` per env). Spec: deployment-environments.
+- [x] 1.2 [agent] GREEN: `scripts/lib/environments.mjs` (registry + `refFromSupabaseUrl`); prod ref `dtknnvtljxurtdsqpykj`, desa ref from H1.1.
+- [x] 1.3 [agent] GREEN: add `env.desa` to `wrangler.jsonc` (name `zenara-website-desa`, `vars.APP_ENV=desa`); leave top-level `vars` untouched.
+- [x] 1.4 [agent] Add `cf:build` script (placeholder `opennextjs-cloudflare build`; guard added in Unit 3) to `package.json`; keep `cf:deploy`.
+- [x] 1.5 [agent] Verify: `npm test`, `npm run typecheck`; open PR 1 (~110 lines).
 - [ ] 1.6 [human+agent] SPIKE: merge PR 1, push `desa`. PASS requires all: (a) build log uploads `zenara-website-desa`; (b) `zenara-website` has no new deployment; (c) `curl` desa chunks + `rg`: desa ref present, `dtknnvtljxurtdsqpykj` absent; (d) desa `/api/keepalive` returns `ok` and auth middleware works; (e) dashboard Variables shows `APP_ENV=desa`.
 - [ ] 1.7 [agent] FAIL branch (any check fails): commit full `wrangler.desa.jsonc`; deploy command `npx opennextjs-cloudflare deploy --config wrangler.desa.jsonc` (if rejected: `npx wrangler deploy --config wrangler.desa.jsonc`); extend registry test to read both files. Resolves open question on `--config`.
 - [ ] 1.8 [agent] Record spike result and `WORKERS_CI_BRANCH` availability in docs/11; update docs/09.

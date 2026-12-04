@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, desa, prod]
+  push:
+    branches: [main, desa, prod]
+  workflow_dispatch: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Generate .next/ route types so CI typechecks against the same typed
+      # routes as a local dev machine (skipLibCheck would otherwise silently
+      # skip the missing imports in next-env.d.ts).
+      - name: Generate Next.js route types
+        run: npx next typegen
+
+      - run: npm run typecheck
+
+      - run: npm test
+
+      # Lint is intentionally not run yet: there's no eslint.config.js
+      # (ESLint v9 flat-config migration pending — see docs/08 backlog).

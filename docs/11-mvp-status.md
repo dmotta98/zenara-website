@@ -28,6 +28,7 @@ Snapshot as of 2026-08-10 (repo: `github.com/dmotta98/zenara-website`, branch `b
 - Keep-alive job: `GET /api/keepalive` + `.github/workflows/keepalive.yml` (cron every 3 days) to stop Supabase's free-tier project from pausing after 7 days idle.
 - `npm run build` passes clean (types + lint + static generation) as of this snapshot.
 - Git repo pushed to GitHub: `github.com/dmotta98/zenara-website`.
+- Desa environment live (2026-12-04): Worker `zenara-website-desa` + Supabase project `ndymelzwvucjbwdmfwhq`, see "In progress — desa/prod environments" below.
 
 **Catálogo (redesign follow-ups)**
 - Servicios page now separates single sessions from cuponeras (multi-session packs) instead of one combined table.
@@ -71,7 +72,17 @@ Not part of the original MVP scope — this is Phase 5 (see [08-roadmap.md](08-r
 
 ## In progress — desa/prod environments (change `desa-prod-environments`, started 2026-12-04)
 
-Unit 1a landed in code: environment registry (`scripts/lib/environments.mjs`: prod ref `dtknnvtljxurtdsqpykj`, desa ref `ndymelzwvucjbwdmfwhq`), `env.desa` in `wrangler.jsonc` (Worker `zenara-website-desa`, `APP_ENV=desa`; top-level `vars` untouched, prod unchanged), and `npm run cf:build`. **Not yet verified live**: the spike (tasks 1.6, needs the desa Worker connected in Cloudflare, human tasks H1.3-H1.6) decides whether `env.desa` is enough or a full `wrangler.desa.jsonc` is needed. Plan: `openspec/changes/desa-prod-environments/`.
+Unit 1a landed in code: environment registry (`scripts/lib/environments.mjs`: prod ref `dtknnvtljxurtdsqpykj`, desa ref `ndymelzwvucjbwdmfwhq`), `env.desa` in `wrangler.jsonc` (Worker `zenara-website-desa`, `APP_ENV=desa`; top-level `vars` untouched, prod unchanged), and `npm run cf:build`. Plan: `openspec/changes/desa-prod-environments/`.
+
+**Desa is live (2026-12-04)** at https://zenara-website-desa.mottadie-go.workers.dev — Worker `zenara-website-desa` on Workers Builds, branch `desa` (created from `main` @ `cd440f4`). Details in [07-tech-architecture.md](07-tech-architecture.md) "Desa environment".
+
+**Spike (task 1.6) PASSED (2026-12-04):** (a) the build deploys `zenara-website-desa`; (b) prod `zenara-website` untouched (latest version still `ae16c266`, the manual 2026-12-04 deploy); (c) the desa client bundle contains the desa ref `ndymelzwvucjbwdmfwhq` and not the prod ref; (d) routes OK (`/portal` → 307 to `/ingresar`). So `env.desa` in one `wrangler.jsonc` is sufficient — the `wrangler.desa.jsonc` fallback (task 1.7) is not needed. `WORKERS_CI_BRANCH` availability in Workers Builds is **still unverified**. Gotcha: the first build ran before the Build Variables were set and shipped with no Supabase URL (`/portal` 500); a dashboard "Retry build" fixed it.
+
+**Desa database (2026-12-04):** Supabase project `ndymelzwvucjbwdmfwhq` (us-east-1, session pooler) migrated manually with `node --env-file=.env.desa.local scripts/migrate.mjs` (local, gitignored env file): `0001`–`0005` applied; schema, RLS, policies and `0004` column grants verified identical to prod. Desa uses Supabase's new API keys (`sb_publishable_…` / `sb_secret_…`) as drop-ins for the anon/service-role keys — no code change. Prod still on legacy keys (P1 in [08-roadmap.md](08-roadmap.md)).
+
+**`_migrations` lockdown (2026-12-04, PR #25):** `_migrations` had RLS off and full `anon`/`authenticated` grants, so it was readable with the public anon key over REST (HTTP 200 on prod). `0005_lock_migrations_table.sql` enables RLS and revokes all from `anon`/`authenticated`; applied to desa and prod, anon GET/DELETE now 401 on both.
+
+**Still pending:** Unit 1b (connect prod Worker to branch `prod`, H1.7/H1.8) — until then prod deploys stay manual (`npm run cf:deploy` from a clean `main` checkout). Cal.com desa webhook (H1.5) not confirmed.
 
 ## Documentation policy
 

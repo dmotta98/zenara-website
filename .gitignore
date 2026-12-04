@@ -32,3 +32,6 @@ Thumbs.db
 
 # design reference screenshots (not project assets)
 /inspo/
+
+# Claude Code isolated agent worktrees
+.claude/worktrees/

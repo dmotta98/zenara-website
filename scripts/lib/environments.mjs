@@ -1,12 +1,20 @@
 /**
  * Environment registry: single source of truth for which Supabase project
- * ref and Cloudflare Worker belong to which environment. Refs are public
+ * ref, Cloudflare Worker and public site URL belong to which environment. Refs are public
  * (they appear in the anon key and project URL), so committing them is safe.
  * See docs/07-tech-architecture.md.
  */
 export const registry = {
-  prod: { supabaseRef: "dtknnvtljxurtdsqpykj", workerName: "zenara-website" },
-  desa: { supabaseRef: "ndymelzwvucjbwdmfwhq", workerName: "zenara-website-desa" },
+  prod: {
+    supabaseRef: "dtknnvtljxurtdsqpykj",
+    workerName: "zenara-website",
+    siteUrl: "https://zenara-website.mottadie-go.workers.dev",
+  },
+  desa: {
+    supabaseRef: "ndymelzwvucjbwdmfwhq",
+    workerName: "zenara-website-desa",
+    siteUrl: "https://zenara-website-desa.mottadie-go.workers.dev",
+  },
 };
 
 /**

@@ -18,6 +18,13 @@ Next.js 15 (App Router) + TypeScript + Tailwind v4, deployed on Cloudflare Worke
 
 Integration branch: `main` (as of 2026-12-02 — `bendito-mockup` redesign and client-portal v1 already merged via PRs #1/#2; `bendito-mockup` is stale). Planned deploy branches `desa` (testing) and `prod` (production), cut from `main` — see [docs/07-tech-architecture.md](docs/07-tech-architecture.md) "Environments & deploy".
 
+## Project tooling
+
+- Skills (`.claude/skills/`): `promote` (main -> desa -> prod with verification; always asks before prod), `docs-pr` (docs-only change via worktree + PR), `env-audit` (secret/variable names per Worker, GitHub and local env files; never values).
+- Scripts: `node scripts/smoke-env.mjs <desa|prod>` (post-deploy smoke check), `node scripts/env-audit.mjs`.
+- Hook: `Stop` -> `.claude/hooks/docs-sync-check.sh`, a non-blocking reminder when code/infra paths changed without `docs/` or `openspec/` changes.
+- Agent: `.claude/agents/tooling.md` turns workflows repeated 3+ times into skills, hooks or scripts.
+
 ## Testing
 
 `npm test` runs the Vitest suite (`vitest run`). As of 2026-12-02 (branch `feature/client-portal`) it's 47 tests covering `lib/calcom-signature.ts`, `lib/post-booking.ts`, `lib/turnstile.ts`, `lib/supabase/middleware.ts`, `app/api/calcom-webhook`, `app/api/contact`, and `app/auth/callback` — mock Supabase/Resend/fetch/`@supabase/ssr`, keep crypto/signature logic real (see test files for the pattern). RLS itself isn't covered by Vitest (needs real Postgres) — see the manual checklist in `docs/10-data-model.md`. Extend this suite instead of skipping tests when touching those files or building Phase 4 (Mercado Pago).

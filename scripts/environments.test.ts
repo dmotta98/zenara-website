@@ -20,16 +20,19 @@ describe("environment registry", () => {
     expect(registry.prod).toEqual({
       supabaseRef: "dtknnvtljxurtdsqpykj",
       workerName: "zenara-website",
+      siteUrl: "https://zenara-website.mottadie-go.workers.dev",
     });
     expect(registry.desa).toEqual({
       supabaseRef: "ndymelzwvucjbwdmfwhq",
       workerName: "zenara-website-desa",
+      siteUrl: "https://zenara-website-desa.mottadie-go.workers.dev",
     });
   });
 
   it("never shares a ref or Worker name between envs", () => {
     expect(registry.prod.supabaseRef).not.toBe(registry.desa.supabaseRef);
     expect(registry.prod.workerName).not.toBe(registry.desa.workerName);
+    expect(registry.prod.siteUrl).not.toBe(registry.desa.siteUrl);
   });
 });
 
@@ -61,6 +64,10 @@ describe("wrangler.jsonc consistency", () => {
 
   it("keeps the top level as the prod Worker", () => {
     expect(wrangler.name).toBe(registry.prod.workerName);
+  });
+
+  it("sets APP_ENV=prod in the top-level vars", () => {
+    expect(wrangler.vars.APP_ENV).toBe("prod");
   });
 
   it("names the desa Worker from the registry", () => {

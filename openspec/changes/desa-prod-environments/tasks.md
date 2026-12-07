@@ -75,39 +75,39 @@ Unit 1b (only after 1.6 passes):
 
 ## Unit 2a: migrate.mjs refactor (PR 2a, requires 1.2 merged)
 
-- [ ] 2.1 [agent] RED: `scripts/migrations.test.ts` using fake `{ query: vi.fn() }`: `resolveTarget` (URL resolved; missing URL, unknown env, ref mismatch all throw), `refFromDbUrl` (pooler `postgres.<ref>`, direct `db.<ref>.supabase.co`, garbage → null), `selectMigrationFiles` (sorted `.sql` only), `planMigrations` (idempotent: applied set yields nothing), `applyMigrations` (begin/insert/commit order; rollback and rethrow on failure).
-- [ ] 2.2 [agent] GREEN: `scripts/lib/migrations.mjs` with the five pure exports, JSDoc, no side effects on import.
-- [ ] 2.3 [agent] Refactor `scripts/migrate.mjs` into a thin CLI (`pg.Client`, `fs`, `process.exit`); require `MIGRATE_ENV`; same `_migrations` ledger. Create `_migrations` with RLS enabled from the start (follow-up from `0005_lock_migrations_table.sql`, PR #25).
-- [ ] 2.4 [agent] Verify: `npm test`, `npm run typecheck`; manual `MIGRATE_ENV=desa npm run db:migrate` is a no-op or applies cleanly (needs H2.2). Open PR 2a (~200 lines).
-- [ ] H2.1 [human] Supabase prod and desa: Project Settings → Integrations → GitHub → disconnect (or disable "Deploy to production"). Leave `supabase_migrations` alone. BLOCKS 3.6 first workflow run (2b).
-- [ ] H2.2 [human] Supabase each project: Connect → Session pooler (port 5432, user `postgres.<ref>`); copy the string. BLOCKS 2.4 manual check and 2b.
+- [x] 2.1 [agent] RED: `scripts/migrations.test.ts` using fake `{ query: vi.fn() }`: `resolveTarget` (URL resolved; missing URL, unknown env, ref mismatch all throw), `refFromDbUrl` (pooler `postgres.<ref>`, direct `db.<ref>.supabase.co`, garbage → null), `selectMigrationFiles` (sorted `.sql` only), `planMigrations` (idempotent: applied set yields nothing), `applyMigrations` (begin/insert/commit order; rollback and rethrow on failure).
+- [x] 2.2 [agent] GREEN: `scripts/lib/migrations.mjs` with the five pure exports, JSDoc, no side effects on import.
+- [x] 2.3 [agent] Refactor `scripts/migrate.mjs` into a thin CLI (`pg.Client`, `fs`, `process.exit`); require `MIGRATE_ENV`; same `_migrations` ledger. Create `_migrations` with RLS enabled from the start (follow-up from `0005_lock_migrations_table.sql`, PR #25).
+- [x] 2.4 [agent] Verify: `npm test`, `npm run typecheck`; manual `MIGRATE_ENV=desa npm run db:migrate` is a no-op or applies cleanly (needs H2.2). Open PR 2a (~200 lines).
+- [x] H2.1 [human] Supabase prod and desa: Project Settings → Integrations → GitHub → disconnect (or disable "Deploy to production"). Leave `supabase_migrations` alone. BLOCKS 3.6 first workflow run (2b).
+- [x] H2.2 [human] Supabase each project: Connect → Session pooler (port 5432, user `postgres.<ref>`); copy the string. BLOCKS 2.4 manual check and 2b.
 
 ## Unit 2b: Migration workflow + docs (PR 2b)
 
-- [ ] H2.3 [human] GitHub: Settings → Environments → New `desa` (deployment branch `desa`, no reviewer); secret `SUPABASE_DB_URL`. New `prod` (deployment branch `prod`, required reviewer Diego); secret `SUPABASE_DB_URL`. BLOCKS 2.7.
-- [ ] H2.4 [human] Local: `brew install age && age-keygen -o ~/.age/zenara-backup.txt`; store the private key in a password manager; GitHub `prod` Environment → Variables → `BACKUP_AGE_RECIPIENT` = the public key (`age1...`). BLOCKS 2.7.
-- [ ] 2.5 [agent] Create `.github/workflows/migrate.yml` per design section 4: push to `[desa, prod]` with paths, `workflow_dispatch`, `environment: ${{ github.ref_name }}`, `concurrency: migrate-${{ github.ref_name }}` (no cancel), `permissions: contents: read`, checkout `fetch-depth: 0`, Node 24, `npm ci`. All `${{ }}` values pass via `env:`.
-- [ ] 2.6 [agent] Prod-only steps: `git merge-base --is-ancestor "$GITHUB_SHA" origin/desa`; PGDG `postgresql-client-17` `pg_dump` piped to `age -r "$BACKUP_AGE_RECIPIENT"`; fail if the recipient is empty; upload with `retention-days: 7`; then `node scripts/migrate.mjs` with `MIGRATE_ENV`.
-- [ ] 2.7 [agent] Docs: docs/07, 09, 10 (`_migrations` is the only ledger; `supabase_migrations` inert), 11; `package.json` `db:migrate` doc note (`MIGRATE_ENV=desa npm run db:migrate`). Open PR 2b (~95 lines).
-- [ ] 2.8 [human] Verify: push a no-op migration touch to `desa`, the job runs automatically and connects over the pooler (IPv4); `_migrations` matches. Push to `prod`: job waits for approval; ancestor check fails if the SHA is not on `desa`; encrypted artifact decrypts with `age -d -i`.
+- [x] H2.3 [human] GitHub: Settings → Environments → New `desa` (deployment branch `desa`, no reviewer); secret `SUPABASE_DB_URL`. New `prod` (deployment branch `prod`, required reviewer Diego); secret `SUPABASE_DB_URL`. BLOCKS 2.7.
+- [x] H2.4 [human] Local: `brew install age && age-keygen -o ~/.age/zenara-backup.txt`; store the private key in a password manager; GitHub `prod` Environment → Variables → `BACKUP_AGE_RECIPIENT` = the public key (`age1...`). BLOCKS 2.7.
+- [x] 2.5 [agent] Create `.github/workflows/migrate.yml` per design section 4: push to `[desa, prod]` with paths, `workflow_dispatch`, `environment: ${{ github.ref_name }}`, `concurrency: migrate-${{ github.ref_name }}` (no cancel), `permissions: contents: read`, checkout `fetch-depth: 0`, Node 24, `npm ci`. All `${{ }}` values pass via `env:`.
+- [x] 2.6 [agent] Prod-only steps: `git merge-base --is-ancestor "$GITHUB_SHA" origin/desa`; PGDG `postgresql-client-17` `pg_dump` piped to `age -r "$BACKUP_AGE_RECIPIENT"`; fail if the recipient is empty; upload with `retention-days: 7`; then `node scripts/migrate.mjs` with `MIGRATE_ENV`.
+- [x] 2.7 [agent] Docs: docs/07, 09, 10 (`_migrations` is the only ledger; `supabase_migrations` inert), 11; `package.json` `db:migrate` doc note (`MIGRATE_ENV=desa npm run db:migrate`). Open PR 2b (~95 lines).
+- [x] 2.8 [human] Verify: push a no-op migration touch to `desa`, the job runs automatically and connects over the pooler (IPv4); `_migrations` matches. Push to `prod`: job waits for approval; ancestor check fails if the SHA is not on `desa`; encrypted artifact decrypts with `age -d -i`.
 
 ## Unit 3: Keepalive matrix + env guard (PR 3)
 
-- [ ] H3.1 [human] GitHub: Settings → Secrets and variables → Actions → repository secrets `SITE_URL_DESA`, `SITE_URL_PROD`, `KEEPALIVE_SECRET_DESA`, `KEEPALIVE_SECRET_PROD` (rename the old values to `_PROD`). BLOCKS merging 3.5.
-- [ ] H3.2 [human] Cloudflare: each Worker → Settings → Variables and Secrets: `KEEPALIVE_SECRET` matching its GitHub counterpart. BLOCKS 3.7.
-- [ ] 3.1 [agent] RED: `scripts/env-guard.test.ts` for `assertBuildEnv`: unknown `NEXT_PUBLIC_APP_ENV`; URL ref mismatch; anon-key JWT `ref` mismatch; `WORKERS_CI_BRANCH` ≠ env rejected (push-state threat row); match passes; missing vars fail; `WORKERS_CI` unset still applies checks 1-3; branch var absent is skipped.
-- [ ] 3.2 [agent] GREEN: `scripts/lib/env-guard.mjs` (base64url JWT decode, no signature check) and `scripts/check-env.mjs` CLI (prints `env-guard: <env> -> <ref> OK`; single-line failure, exit 1).
-- [ ] 3.3 [agent] `package.json`: `cf:build` = `node scripts/check-env.mjs && opennextjs-cloudflare build`.
-- [ ] 3.4 [agent] `.github/workflows/keepalive.yml`: `fail-fast: false`, matrix `env: [DESA, PROD]`, `secrets[format('SITE_URL_{0}', matrix.env)]`, same for secret, `curl -fsS`.
-- [ ] 3.5 [agent] Docs: docs/07 (60-day idle disable, default-branch-only schedule), docs/09, docs/11. Open PR 3 (~165 lines).
-- [ ] 3.6 [human] Verify: Actions → keepalive → Run workflow: both matrix jobs green; wrong secret on one job fails only that job.
+- [x] H3.1 [human] GitHub: Settings → Secrets and variables → Actions → repository secrets `SITE_URL_DESA`, `SITE_URL_PROD`, `KEEPALIVE_SECRET_DESA`, `KEEPALIVE_SECRET_PROD` (rename the old values to `_PROD`). BLOCKS merging 3.5.
+- [x] H3.2 [human] Cloudflare: each Worker → Settings → Variables and Secrets: `KEEPALIVE_SECRET` matching its GitHub counterpart. BLOCKS 3.7.
+- [x] 3.1 [agent] RED: `scripts/env-guard.test.ts` for `assertBuildEnv`: unknown `NEXT_PUBLIC_APP_ENV`; URL ref mismatch; anon-key JWT `ref` mismatch; `WORKERS_CI_BRANCH` ≠ env rejected (push-state threat row); match passes; missing vars fail; `WORKERS_CI` unset still applies checks 1-3; branch var absent is skipped.
+- [x] 3.2 [agent] GREEN: `scripts/lib/env-guard.mjs` (base64url JWT decode, no signature check) and `scripts/check-env.mjs` CLI (prints `env-guard: <env> -> <ref> OK`; single-line failure, exit 1).
+- [x] 3.3 [agent] `package.json`: `cf:build` = `node scripts/check-env.mjs && opennextjs-cloudflare build`.
+- [x] 3.4 [agent] `.github/workflows/keepalive.yml`: `fail-fast: false`, matrix `env: [DESA, PROD]`, `secrets[format('SITE_URL_{0}', matrix.env)]`, same for secret, `curl -fsS`.
+- [x] 3.5 [agent] Docs: docs/07 (60-day idle disable, default-branch-only schedule), docs/09, docs/11. Open PR 3 (~165 lines).
+- [x] 3.6 [human] Verify: Actions → keepalive → Run workflow: both matrix jobs green; wrong secret on one job fails only that job.
 - [ ] 3.7 [human] Verify guard live: temporarily set desa `NEXT_PUBLIC_SUPABASE_URL` to the prod value, push `desa`, build fails before upload; restore and redeploy. Record in docs/11.
 
 ## Unit 4a: Turnstile server policy (PR 4a, no UI)
 
-- [ ] 4.1 [agent] RED: extend `lib/turnstile.test.ts` (6 existing tests unchanged) for `turnstilePolicy` over the design matrix (secret set → `verify`; unset+prod+site key → `reject-misconfigured`; unset+prod+no site key → `allow-unprotected`; unset+other → `allow-unprotected`), `readTurnstileConfig`, `console.warn`/`console.error` spies, and secret set + null token → false. Spec: contact-spam-protection.
-- [ ] 4.2 [agent] GREEN: add `TurnstileConfig`, `TurnstilePolicy`, `turnstilePolicy`, `readTurnstileConfig`, `verifyTurnstile(token, ip, config = readTurnstileConfig())` to `lib/turnstile.ts`. The route call site and `app/api/contact/route.test.ts` stay unchanged and green.
-- [ ] 4.3 [agent] Docs: docs/07 and 09 ("do not set `TURNSTILE_SECRET_KEY` until 4b ships"); confirm desa `CONTACT_INBOX_EMAIL` is Diego's inbox. Open PR 4a (~110 lines).
+- [x] 4.1 [agent] RED: extend `lib/turnstile.test.ts` (6 existing tests unchanged) for `turnstilePolicy` over the design matrix (secret set → `verify`; unset+prod+site key → `reject-misconfigured`; unset+prod+no site key → `allow-unprotected`; unset+other → `allow-unprotected`), `readTurnstileConfig`, `console.warn`/`console.error` spies, and secret set + null token → false. Spec: contact-spam-protection.
+- [x] 4.2 [agent] GREEN: add `TurnstileConfig`, `TurnstilePolicy`, `turnstilePolicy`, `readTurnstileConfig`, `verifyTurnstile(token, ip, config = readTurnstileConfig())` to `lib/turnstile.ts`. The route call site and `app/api/contact/route.test.ts` stay unchanged and green.
+- [x] 4.3 [agent] Docs: docs/07 and 09 ("do not set `TURNSTILE_SECRET_KEY` until 4b ships"; APP_ENV=prod added to wrangler vars). Caveat: desa `CONTACT_INBOX_EMAIL` is NOT set yet, so confirming it is Diego's inbox remains open (docs/09). Open PR 4a (~110 lines).
 - [ ] 4.4 [human] Verify: contact form still submits on desa and prod with no secret set; Cloudflare dashboard → Turnstile: create one widget per env with hostnames only (no secrets set).
 
 ## Unit 4b: Turnstile widget + prod fail-closed (BLOCKED on owner approval)

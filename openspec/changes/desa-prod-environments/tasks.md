@@ -75,10 +75,10 @@ Unit 1b (only after 1.6 passes):
 
 ## Unit 2a: migrate.mjs refactor (PR 2a, requires 1.2 merged)
 
-- [ ] 2.1 [agent] RED: `scripts/migrations.test.ts` using fake `{ query: vi.fn() }`: `resolveTarget` (URL resolved; missing URL, unknown env, ref mismatch all throw), `refFromDbUrl` (pooler `postgres.<ref>`, direct `db.<ref>.supabase.co`, garbage → null), `selectMigrationFiles` (sorted `.sql` only), `planMigrations` (idempotent: applied set yields nothing), `applyMigrations` (begin/insert/commit order; rollback and rethrow on failure).
-- [ ] 2.2 [agent] GREEN: `scripts/lib/migrations.mjs` with the five pure exports, JSDoc, no side effects on import.
-- [ ] 2.3 [agent] Refactor `scripts/migrate.mjs` into a thin CLI (`pg.Client`, `fs`, `process.exit`); require `MIGRATE_ENV`; same `_migrations` ledger. Create `_migrations` with RLS enabled from the start (follow-up from `0005_lock_migrations_table.sql`, PR #25).
-- [ ] 2.4 [agent] Verify: `npm test`, `npm run typecheck`; manual `MIGRATE_ENV=desa npm run db:migrate` is a no-op or applies cleanly (needs H2.2). Open PR 2a (~200 lines).
+- [x] 2.1 [agent] RED: `scripts/migrations.test.ts` using fake `{ query: vi.fn() }`: `resolveTarget` (URL resolved; missing URL, unknown env, ref mismatch all throw), `refFromDbUrl` (pooler `postgres.<ref>`, direct `db.<ref>.supabase.co`, garbage → null), `selectMigrationFiles` (sorted `.sql` only), `planMigrations` (idempotent: applied set yields nothing), `applyMigrations` (begin/insert/commit order; rollback and rethrow on failure).
+- [x] 2.2 [agent] GREEN: `scripts/lib/migrations.mjs` with the five pure exports, JSDoc, no side effects on import.
+- [x] 2.3 [agent] Refactor `scripts/migrate.mjs` into a thin CLI (`pg.Client`, `fs`, `process.exit`); require `MIGRATE_ENV`; same `_migrations` ledger. Create `_migrations` with RLS enabled from the start (follow-up from `0005_lock_migrations_table.sql`, PR #25).
+- [x] 2.4 [agent] Verify: `npm test`, `npm run typecheck`; manual `MIGRATE_ENV=desa npm run db:migrate` is a no-op or applies cleanly (needs H2.2). Open PR 2a (~200 lines).
 - [ ] H2.1 [human] Supabase prod and desa: Project Settings → Integrations → GitHub → disconnect (or disable "Deploy to production"). Leave `supabase_migrations` alone. BLOCKS 3.6 first workflow run (2b).
 - [ ] H2.2 [human] Supabase each project: Connect → Session pooler (port 5432, user `postgres.<ref>`); copy the string. BLOCKS 2.4 manual check and 2b.
 

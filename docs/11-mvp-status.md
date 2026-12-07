@@ -88,6 +88,8 @@ Unit 1a landed in code: environment registry (`scripts/lib/environments.mjs`: pr
 
 **Runtime secrets correction (2026-12-07):** earlier docs claimed the Workers had their runtime secrets set. They did not: both Workers had none. On 2026-12-07 prod received `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `KEEPALIVE_SECRET`; desa got `KEEPALIVE_SECRET`, then `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (new `sb_secret_` key) the same day. Until the rest are set (list in [09-open-questions.md](09-open-questions.md)), **magic-link login, the contact form and the Cal.com webhook were non-functional in prod** (Supabase-backed parts now work on both; Cal.com webhook, Resend email and contact inbox are still unconfigured on both).
 
+**Dev tooling (2026-12-07):** project skills `promote` (main -> desa -> prod with bounded Workers Build poll, 100% deployment check, smoke, CI and Migrate checks, explicit confirmation before prod), `docs-pr` and `env-audit`, scripts `scripts/smoke-env.mjs` and `scripts/env-audit.mjs` (Vitest-covered helpers), and a non-blocking `Stop` hook reminding to update `docs/` when code/infra changed. Registry entries now carry `siteUrl`.
+
 **Still pending:** Unit 1b (connect prod Worker to branch `prod`, H1.7/H1.8) — until then prod deploys stay manual (`npm run cf:deploy` from a clean `main` checkout). Cal.com desa webhook (H1.5) not confirmed.
 
 ## Documentation policy

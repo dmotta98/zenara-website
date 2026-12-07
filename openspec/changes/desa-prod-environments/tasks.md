@@ -93,13 +93,13 @@ Unit 1b (only after 1.6 passes):
 
 ## Unit 3: Keepalive matrix + env guard (PR 3)
 
-- [ ] H3.1 [human] GitHub: Settings → Secrets and variables → Actions → repository secrets `SITE_URL_DESA`, `SITE_URL_PROD`, `KEEPALIVE_SECRET_DESA`, `KEEPALIVE_SECRET_PROD` (rename the old values to `_PROD`). BLOCKS merging 3.5.
-- [ ] H3.2 [human] Cloudflare: each Worker → Settings → Variables and Secrets: `KEEPALIVE_SECRET` matching its GitHub counterpart. BLOCKS 3.7.
-- [ ] 3.1 [agent] RED: `scripts/env-guard.test.ts` for `assertBuildEnv`: unknown `NEXT_PUBLIC_APP_ENV`; URL ref mismatch; anon-key JWT `ref` mismatch; `WORKERS_CI_BRANCH` ≠ env rejected (push-state threat row); match passes; missing vars fail; `WORKERS_CI` unset still applies checks 1-3; branch var absent is skipped.
-- [ ] 3.2 [agent] GREEN: `scripts/lib/env-guard.mjs` (base64url JWT decode, no signature check) and `scripts/check-env.mjs` CLI (prints `env-guard: <env> -> <ref> OK`; single-line failure, exit 1).
-- [ ] 3.3 [agent] `package.json`: `cf:build` = `node scripts/check-env.mjs && opennextjs-cloudflare build`.
-- [ ] 3.4 [agent] `.github/workflows/keepalive.yml`: `fail-fast: false`, matrix `env: [DESA, PROD]`, `secrets[format('SITE_URL_{0}', matrix.env)]`, same for secret, `curl -fsS`.
-- [ ] 3.5 [agent] Docs: docs/07 (60-day idle disable, default-branch-only schedule), docs/09, docs/11. Open PR 3 (~165 lines).
+- [x] H3.1 [human] GitHub: Settings → Secrets and variables → Actions → repository secrets `SITE_URL_DESA`, `SITE_URL_PROD`, `KEEPALIVE_SECRET_DESA`, `KEEPALIVE_SECRET_PROD` (rename the old values to `_PROD`). BLOCKS merging 3.5.
+- [x] H3.2 [human] Cloudflare: each Worker → Settings → Variables and Secrets: `KEEPALIVE_SECRET` matching its GitHub counterpart. BLOCKS 3.7.
+- [x] 3.1 [agent] RED: `scripts/env-guard.test.ts` for `assertBuildEnv`: unknown `NEXT_PUBLIC_APP_ENV`; URL ref mismatch; anon-key JWT `ref` mismatch; `WORKERS_CI_BRANCH` ≠ env rejected (push-state threat row); match passes; missing vars fail; `WORKERS_CI` unset still applies checks 1-3; branch var absent is skipped.
+- [x] 3.2 [agent] GREEN: `scripts/lib/env-guard.mjs` (base64url JWT decode, no signature check) and `scripts/check-env.mjs` CLI (prints `env-guard: <env> -> <ref> OK`; single-line failure, exit 1).
+- [x] 3.3 [agent] `package.json`: `cf:build` = `node scripts/check-env.mjs && opennextjs-cloudflare build`.
+- [x] 3.4 [agent] `.github/workflows/keepalive.yml`: `fail-fast: false`, matrix `env: [DESA, PROD]`, `secrets[format('SITE_URL_{0}', matrix.env)]`, same for secret, `curl -fsS`.
+- [x] 3.5 [agent] Docs: docs/07 (60-day idle disable, default-branch-only schedule), docs/09, docs/11. Open PR 3 (~165 lines).
 - [ ] 3.6 [human] Verify: Actions → keepalive → Run workflow: both matrix jobs green; wrong secret on one job fails only that job.
 - [ ] 3.7 [human] Verify guard live: temporarily set desa `NEXT_PUBLIC_SUPABASE_URL` to the prod value, push `desa`, build fails before upload; restore and redeploy. Record in docs/11.
 

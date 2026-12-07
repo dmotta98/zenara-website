@@ -24,14 +24,14 @@ These don't block writing more documentation, but they block building the real t
 - [x] Cal.com account created and connected — event types for 30/50/80 min wired via `NEXT_PUBLIC_CALCOM_LINK_30/50/80` (see `wrangler.jsonc`). **Currently pointing at a test calendar, not the owner's real one** — creating/switching to the real Cal.com account+calendar is still pending and depends on the site owner, not a code change.
 - [ ] Which calendar the owner wants connected for real availability (Google Calendar assumed) — open until the real Cal.com account exists.
 - [ ] Does "Botas" (presoterapia) need its own event type/duration distinct from the 30-min massage, or is it always bundled?
-- [x] Cal.com webhook configured (`BOOKING_CREATED`/`CANCELLED`/`RESCHEDULED` → `/api/calcom-webhook`) with `CALCOM_WEBHOOK_SECRET` set on both sides.
+- [ ] Cal.com webhook (`BOOKING_CREATED`/`CANCELLED`/`RESCHEDULED` → `/api/calcom-webhook`): **correction 2026-12-07** — the earlier claim that `CALCOM_WEBHOOK_SECRET` was set on both sides was wrong; no Worker had any runtime secret. The route fails closed without it, so no booking has been captured. Needs the secret on prod (and desa) plus the webhook configured in Cal.com.
 
 ## Infra/accounts — status after this session
 
 - [x] Cloudflare stack decided (Workers via `@opennextjs/cloudflare`) and **deployed — live**.
 - [x] Supabase project created by the owner: `dtknnvtljxurtdsqpykj`.
 - [x] Supabase database password rotated (was pasted in chat during initial setup).
-- [x] `SUPABASE_SERVICE_ROLE_KEY` set as a Cloudflare secret — this, not the DB password, is what the deployed app actually uses (see [07-tech-architecture.md](07-tech-architecture.md)).
+- [x] `SUPABASE_SERVICE_ROLE_KEY` set as a Cloudflare secret on prod — **only since 2026-12-07** (earlier docs claimed it was set; it was not). This, not the DB password, is what the deployed app uses (see [07-tech-architecture.md](07-tech-architecture.md)).
 - [x] **Migration applied** — `supabase/migrations/0001_mvp_schema.sql` is live on the database (Session Pooler connection issue from the original dev machine was resolved).
 - [x] GitHub repo created and pushed: `github.com/dmotta98/zenara-website`, stable branch `bendito-mockup`.
 - [ ] Domain name to register and point at Cloudflare — site is currently live on a Cloudflare-provided subdomain, custom domain still pending.
@@ -39,7 +39,10 @@ These don't block writing more documentation, but they block building the real t
 - [x] Terracotta `#B5643C` / cream `#F4EDE4` confirmed as final by the owner.
 - [x] **`_migrations` locked down** (2026-12-04, PR #25): the table had RLS off and full `anon`/`authenticated` grants, so it was readable over the REST API with the public anon key (confirmed HTTP 200 on prod). `0005_lock_migrations_table.sql` enables RLS and revokes all from `anon`/`authenticated`; applied to desa and prod 2026-12-04, anon GET/DELETE now return 401 on both. Follow-up done (Unit 2a): `migrate.mjs` now creates `_migrations` with RLS enabled from the start.
 - [ ] **Supabase legacy API keys deprecation**: prod still uses the legacy `anon`/`service_role` JWT keys, which Supabase is deprecating (sources say late 2026 / early 2027 — confirm the exact removal date). Desa already runs on the new publishable/secret keys with no code change, so the prod switch is a dashboard + secret swap. Tracked as P1 in [08-roadmap.md](08-roadmap.md).
-- [ ] Confirm repo secrets `SITE_URL` and `KEEPALIVE_SECRET` are set on GitHub (Settings → Secrets → Actions) so `.github/workflows/keepalive.yml` runs, and that the matching `KEEPALIVE_SECRET` is set in Cloudflare.
+- [x] Keepalive secrets (H3.1/H3.2, 2026-12-07): repo secrets `SITE_URL_PROD`, `SITE_URL_DESA`, `KEEPALIVE_SECRET_PROD`, `KEEPALIVE_SECRET_DESA` exist and both Workers have `KEEPALIVE_SECRET`. Keepalive had **never worked** before 2026-12-07 (every scheduled run failed: repo secrets missing); first successful run 2026-12-07 (prod returned `{"ok":true}`). The old repo secrets `SITE_URL` and `KEEPALIVE_SECRET` are no longer used by the workflow and can be deleted after PR 3 merges.
+- [ ] **Missing runtime secrets per Worker (audit 2026-12-07)** — both Workers had *no* runtime secrets until 2026-12-07. Runtime values must be type **Secret**: plain-text vars added in the Cloudflare dashboard are wiped by the next `wrangler deploy` from Workers Builds (only `wrangler.jsonc` vars survive).
+  - prod `zenara-website`: has `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (legacy), `KEEPALIVE_SECRET`. **Missing:** `CALCOM_WEBHOOK_SECRET`, `RESEND_API_KEY`, `CONTACT_INBOX_EMAIL` (integrations never configured), `TURNSTILE_SECRET_KEY` (intentionally unset until 4b).
+  - desa `zenara-website-desa`: has only `KEEPALIVE_SECRET`. **Missing:** `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (`sb_secret_…`, pending from Diego), `CALCOM_WEBHOOK_SECRET`, `RESEND_API_KEY`, `CONTACT_INBOX_EMAIL`.
 
 ## Desa/prod environments (change `desa-prod-environments`, updated 2026-12-04)
 
@@ -50,7 +53,7 @@ These don't block writing more documentation, but they block building the real t
 - [x] Migration workflow (Unit 2b): `.github/workflows/migrate.yml` migrates on push to `desa`/`prod`; prod requires the commit to be on `desa` and takes an age-encrypted `pg_dump` first (artifact, 7 days). Local commands: `npm run db:migrate:desa` or `MIGRATE_ENV=prod npm run db:migrate`.
 - [ ] H2.4: generate the age key (`age-keygen -o ~/.age/zenara-backup.txt`, private key in a password manager) and set `BACKUP_AGE_RECIPIENT` as a variable on the `prod` Environment. **Prod migrations fail until this is set** (by design).
 - [ ] Task 2.8: verify end to end (push a no-op migration touch to `desa`; push `prod` and approve; decrypt the artifact with `age -d -i`).
-- [ ] `WORKERS_CI_BRANCH` availability in Workers Builds still unverified (needed by the Unit 3 env guard).
+- [ ] `WORKERS_CI_BRANCH` availability in Workers Builds still unverified. The Unit 3 env guard skips the branch check when it is absent (nothing blocks); the first guarded build log will show whether it is present (task 3.7).
 - [ ] Cal.com desa webhook (`<desa-url>/api/calcom-webhook` with a desa secret, task H1.5) — not confirmed.
 - [ ] Prod deploys still manual (`npm run cf:deploy` from a clean `main` checkout) until Unit 1b connects `zenara-website` to branch `prod`.
 
@@ -59,7 +62,7 @@ These don't block writing more documentation, but they block building the real t
 - [ ] **Register the site's own domain** (see "Infra/accounts" above) — this blocks everything below, since Resend requires DNS control of the sending domain to verify it.
 - [ ] Once registered, verify the domain in Resend (SPF/DKIM DNS records).
 - [ ] `RESEND_API_KEY` has never actually been set (checked `.env.local` and the code path — confirmed empty). **The Contacto form has never sent a real email**; it only saves to Supabase's `contact_messages` table and silently no-ops the email step, per its intentional graceful-degradation design. `app/api/contact/route.ts`'s `from: "Zenara <web@zenara.uy>"` is placeholder code written assuming a domain that doesn't exist yet — don't take it as evidence anything is configured.
-- [ ] Once the domain is verified in Resend: set `RESEND_API_KEY` as a Cloudflare secret (`wrangler secret put RESEND_API_KEY`) and `CONTACT_INBOX_EMAIL`, so Contacto actually emails the owner.
+- [ ] Once the domain is verified in Resend: set `RESEND_API_KEY` as a Cloudflare secret (`wrangler secret put RESEND_API_KEY`) and `CONTACT_INBOX_EMAIL`, so Contacto actually emails the owner. (Neither is set on any Worker as of 2026-12-07.)
 - [ ] Same Resend account then wires into **Supabase Authentication → SMTP Settings** (host `smtp.resend.com`, port `465`, username `resend`, password = the Resend API key) so magic-link emails aren't capped by Supabase's default low-volume email service. Not blocking for now — the default service is enough for testing the client portal (`feature/client-portal`), only matters once there's real client traffic.
 
 ## Data/privacy (blocking the MVP's `clients` table, see [10-data-model.md](10-data-model.md))

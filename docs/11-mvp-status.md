@@ -82,6 +82,8 @@ Unit 1a landed in code: environment registry (`scripts/lib/environments.mjs`: pr
 
 **`_migrations` lockdown (2026-12-04, PR #25):** `_migrations` had RLS off and full `anon`/`authenticated` grants, so it was readable with the public anon key over REST (HTTP 200 on prod). `0005_lock_migrations_table.sql` enables RLS and revokes all from `anon`/`authenticated`; applied to desa and prod, anon GET/DELETE now 401 on both.
 
+**Migration workflow (Unit 2b, 2026-12-07):** `.github/workflows/migrate.yml` applies migrations on push to `desa`/`prod` using the matching GitHub Environment's `SUPABASE_DB_URL`. Prod additionally requires the commit to be an ancestor of `origin/desa`, a `BACKUP_AGE_RECIPIENT` variable, and uploads an age-encrypted `pg_dump` (7-day retention) before migrating. Supabase GitHub integration disconnected on both projects; `_migrations` is the only ledger. **Pending:** H2.4 (age key + `BACKUP_AGE_RECIPIENT` on `prod`) and the live verification (task 2.8).
+
 **Still pending:** Unit 1b (connect prod Worker to branch `prod`, H1.7/H1.8) — until then prod deploys stay manual (`npm run cf:deploy` from a clean `main` checkout). Cal.com desa webhook (H1.5) not confirmed.
 
 ## Documentation policy

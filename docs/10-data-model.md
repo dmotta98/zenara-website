@@ -44,6 +44,8 @@ Storing the contact message here (in addition to emailing it) is a small additio
 - No client-side Supabase queries at MVP. No Row Level Security policies are needed yet *because nothing reads from the browser*. The moment a client-facing feature is added (e.g. a "mi cuponera" portal, phase 3+), RLS policies must be written before any client-side `anon` key access is allowed — flagged so it isn't skipped later.
 - **Every table in `public` is reachable through Supabase's REST API**, including internal ones. `_migrations` (the bookkeeping table of `scripts/migrate.mjs`) had RLS off and full `anon`/`authenticated` grants until `0005_lock_migrations_table.sql` (2026-12-04): anyone with the public anon key could mark a future migration as applied (silently skipping it) or truncate the table (blocking future runs). Rule: any new table — including internal/bookkeeping ones — gets RLS enabled in the same migration that creates it.
 
+**Migration ledger:** `_migrations` is the only ledger. Supabase's own `supabase_migrations` schema is inert (the Supabase GitHub integration was disconnected on both projects on 2026-12-07). Migrations are applied by `.github/workflows/migrate.yml` (push to `desa`/`prod`) or locally with `npm run db:migrate:desa` / `MIGRATE_ENV=prod npm run db:migrate`; see [07-tech-architecture.md](07-tech-architecture.md).
+
 ## Phase 2+ tables (not built in MVP — see [08-roadmap.md](08-roadmap.md))
 
 ### `coupons` (gift card redemption tracking)

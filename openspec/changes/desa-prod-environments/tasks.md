@@ -79,16 +79,16 @@ Unit 1b (only after 1.6 passes):
 - [x] 2.2 [agent] GREEN: `scripts/lib/migrations.mjs` with the five pure exports, JSDoc, no side effects on import.
 - [x] 2.3 [agent] Refactor `scripts/migrate.mjs` into a thin CLI (`pg.Client`, `fs`, `process.exit`); require `MIGRATE_ENV`; same `_migrations` ledger. Create `_migrations` with RLS enabled from the start (follow-up from `0005_lock_migrations_table.sql`, PR #25).
 - [x] 2.4 [agent] Verify: `npm test`, `npm run typecheck`; manual `MIGRATE_ENV=desa npm run db:migrate` is a no-op or applies cleanly (needs H2.2). Open PR 2a (~200 lines).
-- [ ] H2.1 [human] Supabase prod and desa: Project Settings → Integrations → GitHub → disconnect (or disable "Deploy to production"). Leave `supabase_migrations` alone. BLOCKS 3.6 first workflow run (2b).
+- [x] H2.1 [human] Supabase prod and desa: Project Settings → Integrations → GitHub → disconnect (or disable "Deploy to production"). Leave `supabase_migrations` alone. BLOCKS 3.6 first workflow run (2b).
 - [ ] H2.2 [human] Supabase each project: Connect → Session pooler (port 5432, user `postgres.<ref>`); copy the string. BLOCKS 2.4 manual check and 2b.
 
 ## Unit 2b: Migration workflow + docs (PR 2b)
 
-- [ ] H2.3 [human] GitHub: Settings → Environments → New `desa` (deployment branch `desa`, no reviewer); secret `SUPABASE_DB_URL`. New `prod` (deployment branch `prod`, required reviewer Diego); secret `SUPABASE_DB_URL`. BLOCKS 2.7.
+- [x] H2.3 [human] GitHub: Settings → Environments → New `desa` (deployment branch `desa`, no reviewer); secret `SUPABASE_DB_URL`. New `prod` (deployment branch `prod`, required reviewer Diego); secret `SUPABASE_DB_URL`. BLOCKS 2.7.
 - [ ] H2.4 [human] Local: `brew install age && age-keygen -o ~/.age/zenara-backup.txt`; store the private key in a password manager; GitHub `prod` Environment → Variables → `BACKUP_AGE_RECIPIENT` = the public key (`age1...`). BLOCKS 2.7.
-- [ ] 2.5 [agent] Create `.github/workflows/migrate.yml` per design section 4: push to `[desa, prod]` with paths, `workflow_dispatch`, `environment: ${{ github.ref_name }}`, `concurrency: migrate-${{ github.ref_name }}` (no cancel), `permissions: contents: read`, checkout `fetch-depth: 0`, Node 24, `npm ci`. All `${{ }}` values pass via `env:`.
-- [ ] 2.6 [agent] Prod-only steps: `git merge-base --is-ancestor "$GITHUB_SHA" origin/desa`; PGDG `postgresql-client-17` `pg_dump` piped to `age -r "$BACKUP_AGE_RECIPIENT"`; fail if the recipient is empty; upload with `retention-days: 7`; then `node scripts/migrate.mjs` with `MIGRATE_ENV`.
-- [ ] 2.7 [agent] Docs: docs/07, 09, 10 (`_migrations` is the only ledger; `supabase_migrations` inert), 11; `package.json` `db:migrate` doc note (`MIGRATE_ENV=desa npm run db:migrate`). Open PR 2b (~95 lines).
+- [x] 2.5 [agent] Create `.github/workflows/migrate.yml` per design section 4: push to `[desa, prod]` with paths, `workflow_dispatch`, `environment: ${{ github.ref_name }}`, `concurrency: migrate-${{ github.ref_name }}` (no cancel), `permissions: contents: read`, checkout `fetch-depth: 0`, Node 24, `npm ci`. All `${{ }}` values pass via `env:`.
+- [x] 2.6 [agent] Prod-only steps: `git merge-base --is-ancestor "$GITHUB_SHA" origin/desa`; PGDG `postgresql-client-17` `pg_dump` piped to `age -r "$BACKUP_AGE_RECIPIENT"`; fail if the recipient is empty; upload with `retention-days: 7`; then `node scripts/migrate.mjs` with `MIGRATE_ENV`.
+- [x] 2.7 [agent] Docs: docs/07, 09, 10 (`_migrations` is the only ledger; `supabase_migrations` inert), 11; `package.json` `db:migrate` doc note (`MIGRATE_ENV=desa npm run db:migrate`). Open PR 2b (~95 lines).
 - [ ] 2.8 [human] Verify: push a no-op migration touch to `desa`, the job runs automatically and connects over the pooler (IPv4); `_migrations` matches. Push to `prod`: job waits for approval; ancestor check fails if the SHA is not on `desa`; encrypted artifact decrypts with `age -d -i`.
 
 ## Unit 3: Keepalive matrix + env guard (PR 3)

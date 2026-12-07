@@ -24,6 +24,9 @@ permissions:
 
 jobs:
   migrate:
+    # Only desa/prod have an Environment; never let a dispatch from another
+    # branch auto-create an unprotected one.
+    if: github.ref_name == 'desa' || github.ref_name == 'prod'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: ${{ github.ref_name }}

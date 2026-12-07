@@ -70,7 +70,14 @@ jobs:
           . /etc/os-release
           echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
           sudo apt-get update -q
-          sudo apt-get install -y -q postgresql-client-17 age
+          sudo apt-get install -y -q postgresql-client-17
+          # Ubuntu's apt age is too old for post-quantum (age1pq1...) recipients;
+          # install the pinned upstream release and verify its checksum.
+          curl -fsSL -o /tmp/age.tar.gz https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+          echo "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  /tmp/age.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/age.tar.gz -C /tmp
+          sudo install -m 0755 /tmp/age/age /usr/local/bin/age
+          age --version
 
       # The repo is public, so artifacts are downloadable by anyone: the dump is
       # piped straight into age and never touches disk in plaintext.

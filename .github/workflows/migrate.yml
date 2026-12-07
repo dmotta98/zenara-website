@@ -1,0 +1,109 @@
+name: Migrate
+
+# Applies supabase/migrations to the Supabase project of the pushed branch
+# (desa -> desa project, prod -> prod project). The GitHub Environment named
+# after the branch holds SUPABASE_DB_URL (session pooler) and, for prod,
+# BACKUP_AGE_RECIPIENT. See docs/07-tech-architecture.md "Environments & deploy".
+
+on:
+  push:
+    branches: [desa, prod]
+    paths:
+      - "supabase/migrations/**"
+      - "scripts/migrate.mjs"
+      - "scripts/lib/**"
+      - ".github/workflows/migrate.yml"
+  workflow_dispatch: {}
+
+concurrency:
+  group: migrate-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    # Only desa/prod have an Environment; never let a dispatch from another
+    # branch auto-create an unprotected one.
+    if: github.ref_name == 'desa' || github.ref_name == 'prod'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Desa-first rule: prod may only migrate commits already on desa.
+      - name: Require commit to be on desa
+        if: github.ref_name == 'prod'
+        run: |
+          git fetch origin desa
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/desa; then
+            echo "::error::$GITHUB_SHA is not an ancestor of origin/desa. Promote through desa first."
+            exit 1
+          fi
+
+      - name: Require backup recipient
+        if: github.ref_name == 'prod'
+        env:
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          if [ -z "$BACKUP_AGE_RECIPIENT" ]; then
+            echo "::error::BACKUP_AGE_RECIPIENT is empty on the prod Environment; refusing to migrate without an encrypted backup."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL 17 client and age
+        if: github.ref_name == 'prod'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          . /etc/os-release
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -q
+          sudo apt-get install -y -q postgresql-client-17
+          # Ubuntu's apt age is too old for post-quantum (age1pq1...) recipients;
+          # install the pinned upstream release and verify its checksum.
+          curl -fsSL -o /tmp/age.tar.gz https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+          echo "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  /tmp/age.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/age.tar.gz -C /tmp
+          sudo install -m 0755 /tmp/age/age /usr/local/bin/age
+          age --version
+
+      # The repo is public, so artifacts are downloadable by anyone: the dump is
+      # piped straight into age and never touches disk in plaintext.
+      - name: Encrypted pre-migration backup
+        if: github.ref_name == 'prod'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/lib/postgresql/17/bin/pg_dump --no-owner --no-privileges "$SUPABASE_DB_URL" \
+            | age -r "$BACKUP_AGE_RECIPIENT" -o prod-backup.sql.age
+          test -s prod-backup.sql.age
+
+      - name: Upload encrypted backup
+        if: github.ref_name == 'prod'
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-backup-${{ github.sha }}
+          path: prod-backup.sql.age
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Apply migrations
+        env:
+          MIGRATE_ENV: ${{ github.ref_name }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: node scripts/migrate.mjs

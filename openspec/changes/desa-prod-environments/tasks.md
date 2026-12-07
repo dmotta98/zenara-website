@@ -100,7 +100,7 @@ Unit 1b (only after 1.6 passes):
 - [x] 3.3 [agent] `package.json`: `cf:build` = `node scripts/check-env.mjs && opennextjs-cloudflare build`.
 - [x] 3.4 [agent] `.github/workflows/keepalive.yml`: `fail-fast: false`, matrix `env: [DESA, PROD]`, `secrets[format('SITE_URL_{0}', matrix.env)]`, same for secret, `curl -fsS`.
 - [x] 3.5 [agent] Docs: docs/07 (60-day idle disable, default-branch-only schedule), docs/09, docs/11. Open PR 3 (~165 lines).
-- [ ] 3.6 [human] Verify: Actions → keepalive → Run workflow: both matrix jobs green; wrong secret on one job fails only that job.
+- [x] 3.6 [human] Verify: Actions → keepalive → Run workflow: both matrix jobs green; wrong secret on one job fails only that job.
 - [ ] 3.7 [human] Verify guard live: temporarily set desa `NEXT_PUBLIC_SUPABASE_URL` to the prod value, push `desa`, build fails before upload; restore and redeploy. Record in docs/11.
 
 ## Unit 4a: Turnstile server policy (PR 4a, no UI)

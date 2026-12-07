@@ -19,7 +19,7 @@ export function extractChunkPaths(html) {
 
 /**
  * @param {string} env
- * @param {{ registry: Record<string, { supabaseRef: string, siteUrl: string }>, fetch: typeof fetch }} deps
+ * @param {{ registry: Record<string, { supabaseRef: string, siteUrl: string }>, fetch: (url: string, init?: RequestInit) => Promise<Response> }} deps
  * @returns {Promise<{ ok: boolean, passes: string[], failures: string[] }>}
  */
 export async function runSmoke(env, { registry, fetch }) {

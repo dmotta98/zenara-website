@@ -105,9 +105,9 @@ Unit 1b (only after 1.6 passes):
 
 ## Unit 4a: Turnstile server policy (PR 4a, no UI)
 
-- [ ] 4.1 [agent] RED: extend `lib/turnstile.test.ts` (6 existing tests unchanged) for `turnstilePolicy` over the design matrix (secret set → `verify`; unset+prod+site key → `reject-misconfigured`; unset+prod+no site key → `allow-unprotected`; unset+other → `allow-unprotected`), `readTurnstileConfig`, `console.warn`/`console.error` spies, and secret set + null token → false. Spec: contact-spam-protection.
-- [ ] 4.2 [agent] GREEN: add `TurnstileConfig`, `TurnstilePolicy`, `turnstilePolicy`, `readTurnstileConfig`, `verifyTurnstile(token, ip, config = readTurnstileConfig())` to `lib/turnstile.ts`. The route call site and `app/api/contact/route.test.ts` stay unchanged and green.
-- [ ] 4.3 [agent] Docs: docs/07 and 09 ("do not set `TURNSTILE_SECRET_KEY` until 4b ships"); confirm desa `CONTACT_INBOX_EMAIL` is Diego's inbox. Open PR 4a (~110 lines).
+- [x] 4.1 [agent] RED: extend `lib/turnstile.test.ts` (6 existing tests unchanged) for `turnstilePolicy` over the design matrix (secret set → `verify`; unset+prod+site key → `reject-misconfigured`; unset+prod+no site key → `allow-unprotected`; unset+other → `allow-unprotected`), `readTurnstileConfig`, `console.warn`/`console.error` spies, and secret set + null token → false. Spec: contact-spam-protection.
+- [x] 4.2 [agent] GREEN: add `TurnstileConfig`, `TurnstilePolicy`, `turnstilePolicy`, `readTurnstileConfig`, `verifyTurnstile(token, ip, config = readTurnstileConfig())` to `lib/turnstile.ts`. The route call site and `app/api/contact/route.test.ts` stay unchanged and green.
+- [x] 4.3 [agent] Docs: docs/07 and 09 ("do not set `TURNSTILE_SECRET_KEY` until 4b ships"; APP_ENV=prod added to wrangler vars). Caveat: desa `CONTACT_INBOX_EMAIL` is NOT set yet, so confirming it is Diego's inbox remains open (docs/09). Open PR 4a (~110 lines).
 - [ ] 4.4 [human] Verify: contact form still submits on desa and prod with no secret set; Cloudflare dashboard → Turnstile: create one widget per env with hostnames only (no secrets set).
 
 ## Unit 4b: Turnstile widget + prod fail-closed (BLOCKED on owner approval)

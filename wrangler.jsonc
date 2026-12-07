@@ -25,6 +25,11 @@
     // sync whenever one of these changes. The anon key is safe to commit here even
     // though it's public — Row Level Security protects the data, not the key's secrecy
     // (see docs/10-data-model.md).
+    //
+    // APP_ENV is the runtime environment marker (read by lib/turnstile.ts). Top-level
+    // is prod; env.desa sets its own (vars are not inherited). Without it prod would be
+    // classified as "other" and the reject-misconfigured policy could never fire.
+    "APP_ENV": "prod",
     "NEXT_PUBLIC_CALCOM_LINK_30": "https://cal.com/zenara/30min",
     "NEXT_PUBLIC_CALCOM_LINK_50": "https://cal.com/zenara/sesion-de-50-min",
     "NEXT_PUBLIC_CALCOM_LINK_80": "https://cal.com/zenara/sesion-de-80-min",

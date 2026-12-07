@@ -63,6 +63,10 @@ describe("wrangler.jsonc consistency", () => {
     expect(wrangler.name).toBe(registry.prod.workerName);
   });
 
+  it("sets APP_ENV=prod in the top-level vars", () => {
+    expect(wrangler.vars.APP_ENV).toBe("prod");
+  });
+
   it("names the desa Worker from the registry", () => {
     expect(wrangler.env.desa.name).toBe(registry.desa.workerName);
   });

@@ -39,6 +39,8 @@ Previously the plan had zero backend data because nothing in scope needed persis
 | `TURNSTILE_SECRET_KEY` | `wrangler secret put` | Spam protection, server-side check |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `wrangler.jsonc` `vars` | Spam protection, client-side widget |
 
+**Turnstile policy and `APP_ENV` (Unit 4a, 2026-12-07):** `lib/turnstile.ts` decides via a pure `turnstilePolicy({ secretKey, siteKey, appEnv })`: secret set -> `verify`; secret unset + `APP_ENV=prod` + site key set -> `reject-misconfigured` (fail closed, `console.error`); anything else with no secret -> `allow-unprotected` (`console.warn`). `APP_ENV` is a runtime `vars` entry: top-level `wrangler.jsonc` sets `"APP_ENV": "prod"` (the deployed prod Worker had none before this change, so prod would have been classified as "other") and `env.desa` sets `"desa"`. `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is not set anywhere yet, so prod resolves to `allow-unprotected`, the intended pre-4b state. **Do not set `TURNSTILE_SECRET_KEY` until Unit 4b ships the widget and token**, or every contact submission would be rejected.
+
 **Correction (2026-12-07):** the "set via `wrangler secret put`" entries above were documented as done but no Worker had any runtime secret until 2026-12-07 (see [09-open-questions.md](09-open-questions.md) for what is still missing per Worker). Runtime values must be type **Secret** in the dashboard (or `wrangler secret bulk`): plain-text variables added in the dashboard are wiped by the next `wrangler deploy` from Workers Builds, and only `wrangler.jsonc` vars survive.
 
 The table above describes **prod** (manual deploy). The desa Worker does not use `wrangler.jsonc` `vars` or `.env.local` for public values — see below.

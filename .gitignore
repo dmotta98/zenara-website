@@ -35,3 +35,6 @@ Thumbs.db
 
 # Claude Code isolated agent worktrees
 .claude/worktrees/
+
+# Owner source photos (never committed; see openspec/changes/photo-pipeline)
+/photos-src/

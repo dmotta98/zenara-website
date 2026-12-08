@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "slots": {
+    "logo": {
+      "hash": "ab09583106714d3e2c38839191d27491dc5932855d39704028d9142cdade79d3",
+      "aspect": [
+        1,
+        1
+      ],
+      "focal": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "formats": [
+        "webp",
+        "png"
+      ],
+      "base": "/photos/logo-ab095831",
+      "variants": [
+        {
+          "width": 80,
+          "height": 80
+        },
+        {
+          "width": 160,
+          "height": 160
+        }
+      ]
+    }
+  }
+}

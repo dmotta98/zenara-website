@@ -1,9 +1,10 @@
 "use client";
 
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { loginErrorMessage } from "@/lib/auth/login-error";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -12,6 +13,15 @@ function MagicLinkFormInner() {
   const next = searchParams.get("next") ?? "/portal";
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // The hash (#error_code=otp_expired…) never reaches the server, so read it here.
+  useEffect(() => {
+    const message = loginErrorMessage({ searchParams, hash: window.location.hash });
+    if (message) {
+      setStatus("error");
+      setErrorMessage(message);
+    }
+  }, [searchParams]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

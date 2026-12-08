@@ -67,3 +67,39 @@ export function assertBuildEnv(env, registry) {
 
   return { env: appEnv, ref: expectedRef };
 }
+
+/**
+ * Network check: confirms the anon key actually belongs to the project in
+ * NEXT_PUBLIC_SUPABASE_URL (`sb_publishable_` keys carry no ref, so the static
+ * checks in assertBuildEnv cannot catch a key from another project).
+ * GET <url>/auth/v1/settings with `apikey` returns 200 for a matching key,
+ * 401 otherwise. Fails closed on network errors/timeouts. Never prints the key.
+ * Skipped only when ENV_GUARD_SKIP_NETWORK=1 (offline local builds; CI and
+ * Workers Builds must not set it).
+ *
+ * @param {Record<string, string | undefined>} env process.env-like object
+ * @param {typeof fetch} [fetchFn] injectable for tests
+ * @returns {Promise<void>}
+ */
+export async function verifyAnonKeyAgainstProject(env, fetchFn = fetch) {
+  if (env.ENV_GUARD_SKIP_NETWORK === "1") return;
+  const appEnv = env.NEXT_PUBLIC_APP_ENV;
+  const ref = refFromSupabaseUrl(env.NEXT_PUBLIC_SUPABASE_URL) ?? "(unknown)";
+  const base = String(env.NEXT_PUBLIC_SUPABASE_URL).replace(/\/+$/, "");
+  let response;
+  try {
+    response = await fetchFn(`${base}/auth/v1/settings`, {
+      headers: { apikey: String(env.NEXT_PUBLIC_SUPABASE_ANON_KEY) },
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    throw new Error(
+      `could not verify anon key against Supabase; retry the build (${appEnv} -> ${ref}; ENV_GUARD_SKIP_NETWORK=1 only for offline local builds)`,
+    );
+  }
+  if (response.status !== 200) {
+    throw new Error(
+      `anon key rejected by Supabase (HTTP ${response.status}) for ${appEnv} project ${ref}; it likely belongs to another project`,
+    );
+  }
+}

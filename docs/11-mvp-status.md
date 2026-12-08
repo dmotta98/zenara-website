@@ -93,6 +93,8 @@ Unit 1a landed in code: environment registry (`scripts/lib/environments.mjs`: pr
 
 **Unit 1b done (2026-12-07/08):** prod Worker connected to branch `prod`; task 1.9 (`NEXT_PUBLIC_*` out of `wrangler.jsonc`) landed 2026-12-08; `prod` branch protection requires `checks`, enforces admins and blocks force-push/deletion (a force-push was rejected with GH006); promotions `git push origin desa:prod` are fast-forwards.
 
+**Incident + guard hardening (2026-12-08):** prod's Workers Builds variable `NEXT_PUBLIC_SUPABASE_ANON_KEY` was desa's `sb_publishable_` key (URL was prod's), so prod login failed with "Invalid API key"; the guard could not catch it because publishable keys have no ref. Fixed manually (prod legacy JWT anon key, rebuilt). `scripts/check-env.mjs` now also calls `verifyAnonKeyAgainstProject` (`GET <url>/auth/v1/settings` with `apikey`; non-200 or network error fails the build). Also: `/ingresar` shows a friendly Spanish message for expired/used/invalid magic links (`lib/auth/login-error.ts`).
+
 **Change archived (2026-12-08)** as PASS WITH WARNINGS (`openspec/changes/archive/2026-12-08-desa-prod-environments/`, specs now in `openspec/specs/`). Deferred to `openspec/changes/env-followups/`: Unit 4b (Turnstile widget + prod fail-closed, blocked on owner approval), Unit 5 (desa seed), task 4.4, Cal.com desa webhook (H1.5), desa/prod `CONTACT_INBOX_EMAIL` + `RESEND_API_KEY` + `CALCOM_WEBHOOK_SECRET`, `WORKERS_CI_BRANCH` availability, prod switch to new Supabase API keys.
 
 ## Documentation policy

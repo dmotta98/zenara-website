@@ -42,7 +42,7 @@ These don't block writing more documentation, but they block building the real t
 - [x] Keepalive secrets (H3.1/H3.2, 2026-12-07): repo secrets `SITE_URL_PROD`, `SITE_URL_DESA`, `KEEPALIVE_SECRET_PROD`, `KEEPALIVE_SECRET_DESA` exist and both Workers have `KEEPALIVE_SECRET`. Keepalive had **never worked** before 2026-12-07 (every scheduled run failed: repo secrets missing); first successful run 2026-12-07 (prod returned `{"ok":true}`). The old repo secrets `SITE_URL` and `KEEPALIVE_SECRET` are no longer used by the workflow and can be deleted after PR 3 merges.
 - [ ] **Missing runtime secrets per Worker (audit 2026-12-07)** — both Workers had *no* runtime secrets until 2026-12-07. Runtime values must be type **Secret**: plain-text vars added in the Cloudflare dashboard are wiped by the next `wrangler deploy` from Workers Builds (only `wrangler.jsonc` vars survive).
   - prod `zenara-website`: has `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (legacy), `KEEPALIVE_SECRET`. **Missing:** `CALCOM_WEBHOOK_SECRET`, `RESEND_API_KEY`, `CONTACT_INBOX_EMAIL` (integrations never configured), `TURNSTILE_SECRET_KEY` (intentionally unset until 4b ships; **do not set it before then**, the form sends no token yet and every submission would be rejected). `APP_ENV=prod` is now a `wrangler.jsonc` var (Unit 4a); it takes effect on the next prod deploy.
-  - desa `zenara-website-desa`: has only `KEEPALIVE_SECRET`. **Missing:** `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (`sb_secret_…`, pending from Diego), `CALCOM_WEBHOOK_SECRET`, `RESEND_API_KEY`, `CONTACT_INBOX_EMAIL`. **Open:** desa `CONTACT_INBOX_EMAIL` must be Diego's own inbox, never the owner's; it is not set yet, so this is unconfirmed (spec scenario "Config check" stays manual until it is set).
+  - desa `zenara-website-desa`: has `KEEPALIVE_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (`sb_secret_…`, all set 2026-12-07). **Missing:** `CALCOM_WEBHOOK_SECRET`, `RESEND_API_KEY`, `CONTACT_INBOX_EMAIL`. **Open:** desa `CONTACT_INBOX_EMAIL` must be Diego's own inbox, never the owner's; it is not set yet, so this is unconfirmed (spec scenario "Config check" stays manual until it is set).
 
 ## Desa/prod environments (change `desa-prod-environments`, updated 2026-12-04)
 
@@ -55,9 +55,10 @@ These don't block writing more documentation, but they block building the real t
 - [x] `NEXT_PUBLIC_*` removed from `wrangler.jsonc` top-level `vars` (task 1.9, 2026-12-08); they live only in Workers Builds Build variables. A manual `npm run cf:deploy` needs them in the shell/`.env.local` (see docs/07).
 - [x] H2.4 (2026-12-07): post-quantum age key generated (private key in Diego's password manager), `BACKUP_AGE_RECIPIENT` set on the `prod` Environment; first prod backup decrypted successfully.
 - [x] Prod `pg_dump` backup step runs with `PGSSLMODE=verify-full` + `PGSSLROOTCERT` (2026-12-08). Verified on prod Migrate run 48133491693: backup (~275 KB) and migrations (`nothing to apply`) both connected with full certificate verification.
-- [ ] Task 2.8: verify end to end (push a no-op migration touch to `desa`; push `prod` and approve; decrypt the artifact with `age -d -i`).
-- [ ] `WORKERS_CI_BRANCH` availability in Workers Builds still unverified. The Unit 3 env guard skips the branch check when it is absent (nothing blocks); the first guarded build log will show whether it is present (task 3.7).
-- [ ] Cal.com desa webhook (`<desa-url>/api/calcom-webhook` with a desa secret, task H1.5) — not confirmed.
+- [x] Task 2.8 (2026-12-07): desa run (auto) and prod run (approved) both reported `nothing to apply`; the encrypted backup decrypted with `age -d -i` (see docs/11).
+- [ ] `WORKERS_CI_BRANCH` availability in Workers Builds still unverified (the 3.7 evidence build failed on `NEXT_PUBLIC_APP_ENV` first, so it did not show it). The env guard skips the branch check when absent. Carried to `openspec/changes/env-followups/`.
+- [ ] Cal.com desa webhook (`<desa-url>/api/calcom-webhook` with a desa secret, task H1.5) — not confirmed. Carried to `openspec/changes/env-followups/`.
+- [x] `prod` branch protection (H1.8/1.11, 2026-12-07): required status check `checks`, `enforce_admins` true, force-push and deletion blocked, no PR requirement; a force-push was rejected with GH006.
 - [x] Prod `zenara-website` connected to branch `prod` via Workers Builds (2026-12-07, see docs/07); `npm run cf:deploy` is only a manual escape hatch.
 
 ## Email delivery (blocking real launch — discovered 2026-08-13, testing the client portal)

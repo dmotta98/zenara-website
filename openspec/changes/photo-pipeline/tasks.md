@@ -41,9 +41,9 @@ Human (can run in parallel with PR 1, none block it):
 - [ ] H1.2 [human] Confirm `sharp` resolves to `>= 0.34` (`npm ls sharp` after PR 2 installs it, or `npm view sharp version`): `withExif`/`withXmp` are needed by the PR 2 fixtures. BLOCKS 2.1.
 
 Agent:
-- [ ] 1.1 [agent] Amend `specs/photo-asset-pipeline/spec.md` (design D5 goes beyond the spec): extend "No upscaling" with "widths SHALL also not exceed the slot's optional `maxWidth`" and add a scenario "Slot max width (a): GIVEN cropped width 3000 and slot maxWidth 960 WHEN widths are selected THEN widths are `[480, 960]`". Add a matching "Slot max width" case to 1.3. Spec: PAP No upscaling.
-- [ ] 1.2 [agent] Add `/photos-src/` to `.gitignore` and the `photos` script (`node scripts/photos.mjs`) to `package.json`. Spec: PAP Originals never committed (scenario "Ignore rule (b)", verified by `git check-ignore photos-src/a.heic`).
-- [ ] 1.3 [agent] RED: `scripts/photos/plan.test.ts` (no I/O). Cases:
+- [x] 1.1 [agent] Amend `specs/photo-asset-pipeline/spec.md` (design D5 goes beyond the spec): extend "No upscaling" with "widths SHALL also not exceed the slot's optional `maxWidth`" and add a scenario "Slot max width (a): GIVEN cropped width 3000 and slot maxWidth 960 WHEN widths are selected THEN widths are `[480, 960]`". Add a matching "Slot max width" case to 1.3. Spec: PAP No upscaling.
+- [x] 1.2 [agent] Add `/photos-src/` to `.gitignore` and the `photos` script (`node scripts/photos.mjs`) to `package.json`. Spec: PAP Originals never committed (scenario "Ignore rule (b)", verified by `git check-ignore photos-src/a.heic`).
+- [x] 1.3 [agent] RED: `scripts/photos/plan.test.ts` (no I/O). Cases:
   - `validateConfig`: `photo.gif` rejected with the file name and `.heic .jpg .jpeg .png` listed (PAP "Unsupported extension"); case-insensitive extensions accepted; bad focal (outside 0..1) and bad aspect rejected; slot without `src` allowed; `JPEG/PNG without sips` plans no HEIC step (PAP "JPEG/PNG without sips"); source resolving outside `rootDir` rejected (threat row).
   - `orientedSize`: orientation 6 swaps width/height (PAP "Rotated source", unit half).
   - `planCrop`: 4000x3000, 16:9, focal x=0.8 y=0.5 → 16:9 region, within bounds, biased right (PAP "Crop math"); focal x=1.0 clamped to the right edge (PAP "Focal point near edge"); default focal centers.
@@ -52,9 +52,9 @@ Agent:
   - `slotHash`: stable for same input; focal change → different hash (PAP "Focal point changed"); aspect/widths/`PIPELINE_VERSION` also change it; unchanged input matches (idempotency, unit half of "Unchanged rerun").
   - `buildEntry`/`serializeManifest`: entry has `hash`, `aspect`, `focal`, `formats`, `base`, per-width `width`/`height`, `blur`, and no source filename or EXIF-derived values; stable key order and bytes (PAP "Manifest content").
   - `orphans(files, manifest)`: returns only unreferenced files.
-- [ ] 1.4 [agent] GREEN: `lib/photos/types.ts` (design Interfaces block) and `scripts/photos/plan.mjs` with the nine pure exports (JSDoc, no side effects on import, no sharp/fs/sips imports). Makes 1.3 pass.
-- [ ] 1.5 [agent] Create `photos.config.mjs` (`// @ts-check`, JSDoc `@type` from `lib/photos/types.ts`) with every slot from design D2/slot geometry (`hero`, `about`, `arch`, `pageIntro`, `service:masaje-botas-30`, `service:masaje-50`, `service:masaje-80`, `logo`), aspects and `maxWidth` per the geometry table, crop-intent comments, `src` unset except `logo` (`public/logo.png`, `widths: [80, 160]`, `formats: ["webp","png"]`, `blur: false`). Spec: RPR Gradient fallback (no photo ships).
-- [ ] 1.6 [agent] Verify: `npm test`, `npm run typecheck` (checks `photos.config.mjs` via `allowJs`). Open PR 1 (~360 lines).
+- [x] 1.4 [agent] GREEN: `lib/photos/types.ts` (design Interfaces block) and `scripts/photos/plan.mjs` with the nine pure exports (JSDoc, no side effects on import, no sharp/fs/sips imports). Makes 1.3 pass.
+- [x] 1.5 [agent] Create `photos.config.mjs` (`// @ts-check`, JSDoc `@type` from `lib/photos/types.ts`) with every slot from design D2/slot geometry (`hero`, `about`, `arch`, `pageIntro`, `service:masaje-botas-30`, `service:masaje-50`, `service:masaje-80`, `logo`), aspects and `maxWidth` per the geometry table, crop-intent comments, `src` unset except `logo` (`public/logo.png`, `widths: [80, 160]`, `formats: ["webp","png"]`, `blur: false`). Spec: RPR Gradient fallback (no photo ships).
+- [x] 1.6 [agent] Verify: `npm test`, `npm run typecheck` (checks `photos.config.mjs` via `allowJs`). Open PR 1 (~360 lines).
 
 ## Unit 2: Sharp runner + CLI (PR 2, requires PR 1 merged and H1.2)
 

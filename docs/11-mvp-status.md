@@ -11,7 +11,7 @@ Snapshot as of 2026-08-10 (repo: `github.com/dmotta98/zenara-website`, branch `b
 - F&Q page: accordion seeded from `assets/important.png` policies, plus booking/payment basics.
 
 **Booking**
-- Turnos page with a Cal.com iframe embed, one link per duration (`NEXT_PUBLIC_CALCOM_LINK_30/50/80`, set in `wrangler.jsonc`) — **connected and live**, currently pointing at a test calendar; switching to the owner's real Cal.com calendar is pending on her, not a code change.
+- Turnos page with a Cal.com iframe embed, one link per duration (`NEXT_PUBLIC_CALCOM_LINK_30/50/80`, set as Workers Builds Build variables) — **connected and live**, currently pointing at a test calendar; switching to the owner's real Cal.com calendar is pending on her, not a code change.
 - `POST /api/calcom-webhook`: verifies Cal.com's HMAC signature, upserts a `clients` row and a `bookings` row in Supabase on `BOOKING_CREATED`/`CANCELLED`/`RESCHEDULED` — **configured and working end to end** against the test calendar. This is what makes "booking" also deliver the client database, per the architecture decision in [07-tech-architecture.md](07-tech-architecture.md).
 
 **Contact & payments (partial)**
@@ -28,6 +28,7 @@ Snapshot as of 2026-08-10 (repo: `github.com/dmotta98/zenara-website`, branch `b
 - Keep-alive job: `GET /api/keepalive` + `.github/workflows/keepalive.yml` (cron every 3 days, matrix over desa and prod) to stop Supabase's free-tier projects from pausing after 7 days idle. It had never actually worked until 2026-12-07 (repo secrets were missing); first success that day.
 - `npm run build` passes clean (types + lint + static generation) as of this snapshot.
 - Git repo pushed to GitHub: `github.com/dmotta98/zenara-website`.
+- Infra cleanup (2026-12-08): `NEXT_PUBLIC_*` removed from `wrangler.jsonc` (Build variables only), Vitest ignores `.claude/**` (agent worktrees), and `scripts/migrate.mjs` now verifies the DB certificate against the committed Supabase root CA instead of `rejectUnauthorized: false`.
 - Desa environment live (2026-12-04): Worker `zenara-website-desa` + Supabase project `ndymelzwvucjbwdmfwhq`, see "In progress — desa/prod environments" below.
 
 **Catálogo (redesign follow-ups)**
@@ -90,7 +91,7 @@ Unit 1a landed in code: environment registry (`scripts/lib/environments.mjs`: pr
 
 **Dev tooling (2026-12-07):** project skills `promote` (main -> desa -> prod with bounded Workers Build poll, 100% deployment check, smoke, CI and Migrate checks, explicit confirmation before prod), `docs-pr` and `env-audit`, scripts `scripts/smoke-env.mjs` and `scripts/env-audit.mjs` (Vitest-covered helpers), and a non-blocking `Stop` hook reminding to update `docs/` when code/infra changed. Registry entries now carry `siteUrl`.
 
-**Still pending:** Unit 1b (connect prod Worker to branch `prod`, H1.7/H1.8) — until then prod deploys stay manual (`npm run cf:deploy` from a clean `main` checkout). Cal.com desa webhook (H1.5) not confirmed.
+**Still pending:** prod Worker is connected to branch `prod` (2026-12-07, see docs/07) and task 1.9 (`NEXT_PUBLIC_*` out of `wrangler.jsonc`) landed 2026-12-08; remaining Unit 1b items are the `prod` branch-protection rule (H1.8) and its verification (1.11) unless already done. Cal.com desa webhook (H1.5) not confirmed.
 
 ## Documentation policy
 

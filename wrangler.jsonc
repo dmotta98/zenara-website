@@ -16,25 +16,16 @@
     // MP_ACCESS_TOKEN, CALCOM_WEBHOOK_SECRET, TURNSTILE_SECRET_KEY) are set via
     // `wrangler secret put <NAME>`, never committed here.
     //
-    // NEXT_PUBLIC_* vars specifically MUST live here (not as `wrangler secret put`) —
-    // a runtime Worker secret would never make it into the browser bundle.
-    // IMPORTANT (see docs/07-tech-architecture.md, corrected 2026-08-13): having a
-    // value here is NOT enough by itself for client-side inlining — it also has to
-    // be in `.env.local` on whatever machine runs `npm run cf:deploy`, since that's
-    // what next build actually reads when producing the client bundle. Keep both in
-    // sync whenever one of these changes. The anon key is safe to commit here even
-    // though it's public — Row Level Security protects the data, not the key's secrecy
-    // (see docs/10-data-model.md).
+    // NEXT_PUBLIC_* values are NOT here: Next.js inlines them at build time, and
+    // wrangler `vars` are not read by the build (verified 2026-12-07). They live in
+    // each Worker's Workers Builds "Build variables" (prod and desa). A manual
+    // `npm run cf:deploy` needs them (plus NEXT_PUBLIC_APP_ENV) in the shell or
+    // .env.local. See docs/07-tech-architecture.md.
     //
     // APP_ENV is the runtime environment marker (read by lib/turnstile.ts). Top-level
     // is prod; env.desa sets its own (vars are not inherited). Without it prod would be
     // classified as "other" and the reject-misconfigured policy could never fire.
-    "APP_ENV": "prod",
-    "NEXT_PUBLIC_CALCOM_LINK_30": "https://cal.com/zenara/30min",
-    "NEXT_PUBLIC_CALCOM_LINK_50": "https://cal.com/zenara/sesion-de-50-min",
-    "NEXT_PUBLIC_CALCOM_LINK_80": "https://cal.com/zenara/sesion-de-80-min",
-    "NEXT_PUBLIC_SUPABASE_URL": "https://dtknnvtljxurtdsqpykj.supabase.co",
-    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR0a25udnRsanh1cnRkc3FweWtqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyMDI3NzYsImV4cCI6MjEwMTc3ODc3Nn0.8e0IKOTSrKhu-Xh8waLUyCUgo9bwyCtA1FKokstNaXk"
+    "APP_ENV": "prod"
   },
   "env": {
     // desa Worker (`opennextjs-cloudflare build/deploy --env=desa`). `vars` is NOT

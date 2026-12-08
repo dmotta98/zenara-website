@@ -50,6 +50,22 @@ export function resolveTarget(input, registry) {
 }
 
 /**
+ * pg client config that verifies the server certificate (chain + hostname) against
+ * the Supabase root CA. SSL params in the URL are rejected: pg merges them over the
+ * `ssl` option, which could silently weaken or replace verification.
+ * @param {string} dbUrl
+ * @param {string} ca PEM of the trusted root CA
+ */
+export function pgClientConfig(dbUrl, ca) {
+  if (!ca) throw new Error("Supabase root CA is empty; cannot verify the database certificate");
+  const sslParams = [...new URL(dbUrl).searchParams.keys()].filter((k) => k.startsWith("ssl"));
+  if (sslParams.length > 0) {
+    throw new Error(`SUPABASE_DB_URL: remove ${sslParams.join(", ")}; TLS verification is configured in code`);
+  }
+  return { connectionString: dbUrl, ssl: { ca, rejectUnauthorized: true } };
+}
+
+/**
  * @param {string[]} names directory entries
  * @returns {string[]} `.sql` files in lexical order
  */

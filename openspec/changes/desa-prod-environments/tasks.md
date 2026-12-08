@@ -69,7 +69,7 @@ Agent 1a:
 Unit 1b (only after 1.6 passes):
 - [ ] H1.7 [human] Prod Worker `zenara-website` → Settings → Build → Variables: add the NEXT_PUBLIC set with `NEXT_PUBLIC_APP_ENV=prod`, `NODE_VERSION=24`. Then connect Git (branch `prod`, build `npm run cf:build`, deploy `npx opennextjs-cloudflare deploy`, non-production builds Off). BLOCKS 1.9.
 - [ ] H1.8 [human] GitHub: `git push origin main:prod` to create `prod`; Settings → Branches → rule `prod`: block force-push and deletion, require status check `checks`, no PR requirement.
-- [ ] 1.9 [agent] RED then GREEN: extend environments test so top-level `vars` equals `{ APP_ENV: "prod" }`, then remove the `NEXT_PUBLIC` entries from `wrangler.jsonc` `vars`.
+- [x] 1.9 [agent] RED then GREEN: extend environments test so top-level `vars` equals `{ APP_ENV: "prod" }`, then remove the `NEXT_PUBLIC` entries from `wrangler.jsonc` `vars`.
 - [ ] 1.10 [agent] Docs: docs/07 (topology, env table), docs/09, docs/11, `CLAUDE.md` (deploy = push; `cf:deploy` is a manual escape hatch). Open PR 1b (~55 lines).
 - [ ] 1.11 [human] Verify: fast-forward `main:prod` deploys only `zenara-website`; `git push --force origin prod` is rejected.
 

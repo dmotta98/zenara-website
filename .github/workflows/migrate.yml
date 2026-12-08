@@ -11,6 +11,7 @@ on:
     paths:
       - "supabase/migrations/**"
       - "scripts/migrate.mjs"
+      - "supabase/certs/**"
       - "scripts/lib/**"
       - ".github/workflows/migrate.yml"
   workflow_dispatch: {}
@@ -86,6 +87,9 @@ jobs:
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+          # Verify the server certificate (chain + hostname) like migrate.mjs does.
+          PGSSLMODE: verify-full
+          PGSSLROOTCERT: supabase/certs/supabase-root-ca.crt
         run: |
           set -euo pipefail
           umask 077

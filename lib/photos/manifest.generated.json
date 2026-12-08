@@ -1,6 +1,83 @@
 {
   "version": 1,
   "slots": {
+    "about": {
+      "hash": "02551c2bd564ef87ba6403c6da42b436b1b346c84246930516d0a7ee00153e70",
+      "aspect": [
+        3,
+        2
+      ],
+      "focal": {
+        "x": 0.5,
+        "y": 0.45
+      },
+      "formats": [
+        "avif",
+        "webp"
+      ],
+      "base": "/photos/about-02551c2b",
+      "variants": [
+        {
+          "width": 480,
+          "height": 320
+        }
+      ],
+      "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACwAQCdASoQAAsAA4BaJZACdAC18owAAP7Tm5stvSRQRny7F+6kjdizjfSMrjVDe4ctlarNz4wQA9kECDuEbBkvjgekc9RWCqOIZ8ti+GCIm7KoAAA="
+    },
+    "arch": {
+      "hash": "f4f3a7e6ef71c315c5bcae78b99956e5e75292a89087a10cb6027320a8ee1770",
+      "aspect": [
+        7,
+        9
+      ],
+      "focal": {
+        "x": 0.45,
+        "y": 0.5
+      },
+      "formats": [
+        "avif",
+        "webp"
+      ],
+      "base": "/photos/arch-f4f3a7e6",
+      "variants": [
+        {
+          "width": 480,
+          "height": 617
+        },
+        {
+          "width": 960,
+          "height": 1234
+        }
+      ],
+      "blur": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAADwAwCdASoQABUAPu1iqU2ppaQiMAgBMB2JQBOmUABNdGmKM0PAyR9gAP5GKqpMF+NBYkFa4zJc6YNuz/RkyoUHgFc7AXzlq3tT78otFDtQeYdjQRDQOrXHkPlVSpLxE8W6/6kEf7M7WJXoS0Pg9PeYVYnnO7Ouv6AAAA=="
+    },
+    "hero": {
+      "hash": "9ad9e50e97e19b7653f37b4e6e71d17b21a19626ca71a04868651618c43a07f1",
+      "aspect": [
+        16,
+        9
+      ],
+      "focal": {
+        "x": 0.5,
+        "y": 0.62
+      },
+      "formats": [
+        "avif",
+        "webp"
+      ],
+      "base": "/photos/hero-9ad9e50e",
+      "variants": [
+        {
+          "width": 480,
+          "height": 270
+        },
+        {
+          "width": 960,
+          "height": 540
+        }
+      ],
+      "blur": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQAgCdASoQAAkAA4BaJaACdAYuHhv4+ABAAM3Ox6Tv3YjYriQHgMAjxlDBoxst9eOiyNwj4+QkRVWJW0AtbcfrNLb5jaW7eU9D/gzUlsjvzX6W9fbW/bNfNZMAAA=="
+    },
     "logo": {
       "hash": "ab09583106714d3e2c38839191d27491dc5932855d39704028d9142cdade79d3",
       "aspect": [
@@ -26,6 +103,79 @@
           "height": 160
         }
       ]
+    },
+    "service:masaje-50": {
+      "hash": "5e46e8716ecc745c51e6690d1b32d7c1a6bf9540548169d8e21d4391bb401e67",
+      "aspect": [
+        3,
+        1
+      ],
+      "focal": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "formats": [
+        "avif",
+        "webp"
+      ],
+      "base": "/photos/service--masaje-50-5e46e871",
+      "variants": [
+        {
+          "width": 480,
+          "height": 160
+        }
+      ],
+      "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoQAAUAA4BaJbACdADo3+lWAP6rImGKPe52fwA0nDooW70iFmP/KuWeqpknP77cDbw6lfvDdwAAAA=="
+    },
+    "service:masaje-80": {
+      "hash": "76241baa57599de663a355bd353d67ab95f3ed2a422977b78d71a7af9727640b",
+      "aspect": [
+        3,
+        1
+      ],
+      "focal": {
+        "x": 0.5,
+        "y": 0.6
+      },
+      "formats": [
+        "avif",
+        "webp"
+      ],
+      "base": "/photos/service--masaje-80-76241baa",
+      "variants": [
+        {
+          "width": 480,
+          "height": 160
+        }
+      ],
+      "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAQCdASoQAAUAA4BaJagCdAEe0ALjLgAA4BxLbbAFB/VGB3P3FJRhJl+cFt3QdB3UnQb7PwsAAA=="
+    },
+    "service:masaje-botas-30": {
+      "hash": "146c97b1e3ae52bc0ce62995bed49b3c33d5c171a2c802a47773fa8536434546",
+      "aspect": [
+        3,
+        1
+      ],
+      "focal": {
+        "x": 0.5,
+        "y": 0.6
+      },
+      "formats": [
+        "avif",
+        "webp"
+      ],
+      "base": "/photos/service--masaje-botas-30-146c97b1",
+      "variants": [
+        {
+          "width": 480,
+          "height": 160
+        },
+        {
+          "width": 960,
+          "height": 320
+        }
+      ],
+      "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAQCdASoQAAUAA4BaJbACdAEesf2wWgAA/XZR9z2FNmdjOnMLS3wmNDHJ2KbWTregltAFMQq55ay+mvLbAnYO3S8h4dRRuzgJ5DF1NnxosxqQD+AAAA=="
     }
   }
 }

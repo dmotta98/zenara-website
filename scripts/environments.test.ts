@@ -70,6 +70,10 @@ describe("wrangler.jsonc consistency", () => {
     expect(wrangler.vars.APP_ENV).toBe("prod");
   });
 
+  it("keeps only APP_ENV in the top-level vars (NEXT_PUBLIC_* come from Build variables)", () => {
+    expect(wrangler.vars).toEqual({ APP_ENV: "prod" });
+  });
+
   it("names the desa Worker from the registry", () => {
     expect(wrangler.env.desa.name).toBe(registry.desa.workerName);
   });

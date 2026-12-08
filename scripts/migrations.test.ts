@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { registry } from "./lib/environments.mjs";
 import {
   applyMigrations,
+  pgClientConfig,
   planMigrations,
   refFromDbUrl,
   resolveTarget,
@@ -107,5 +108,27 @@ describe("applyMigrations", () => {
     ).rejects.toBe(boom);
     const sqls = client.query.mock.calls.map((c) => c[0]);
     expect(sqls).toEqual(["begin", "sql:0001.sql", "rollback"]);
+  });
+});
+
+describe("pgClientConfig", () => {
+  const ca = "-----BEGIN CERTIFICATE-----\nx\n-----END CERTIFICATE-----\n";
+
+  it("verifies the server certificate against the given CA", () => {
+    expect(pgClientConfig(poolerUrl(desaRef), ca)).toEqual({
+      connectionString: poolerUrl(desaRef),
+      ssl: { ca, rejectUnauthorized: true },
+    });
+  });
+
+  it.each(["sslmode=require", "ssl=true", "sslrootcert=x.crt", "sslmode=no-verify"])(
+    "rejects a URL with %s (pg would override the verified ssl config)",
+    (param) => {
+      expect(() => pgClientConfig(`${poolerUrl(desaRef)}?${param}`, ca)).toThrow(/remove/);
+    },
+  );
+
+  it("rejects an empty CA", () => {
+    expect(() => pgClientConfig(poolerUrl(desaRef), "")).toThrow(/CA/);
   });
 });

@@ -9,18 +9,23 @@ import pg from "pg";
 import { registry } from "./lib/environments.mjs";
 import {
   applyMigrations,
+  pgClientConfig,
   planMigrations,
   resolveTarget,
   selectMigrationFiles,
 } from "./lib/migrations.mjs";
 
-const migrationsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "supabase", "migrations");
+const supabaseDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "supabase");
+const migrationsDir = path.join(supabaseDir, "migrations");
+// Supabase root CA (public cert, official download linked from Supabase docs:
+// https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt).
+const caPath = path.join(supabaseDir, "certs", "supabase-root-ca.crt");
 
 async function main() {
   const { dbUrl, env } = resolveTarget(process.env, registry);
   console.log(`migrating: ${env}`);
   const files = selectMigrationFiles(readdirSync(migrationsDir));
-  const client = new pg.Client({ connectionString: dbUrl, ssl: { rejectUnauthorized: false } });
+  const client = new pg.Client(pgClientConfig(dbUrl, readFileSync(caPath, "utf8")));
   await client.connect();
   try {
     // RLS on from the start so the ledger is never exposed via the REST API (see 0005).

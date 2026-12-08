@@ -103,11 +103,12 @@ Not product phases — infra and tooling, prioritized. Item 20 (LTS upgrade) sta
 
 ## Platform & tooling — desa/prod environments (added 2026-12-04)
 
-Infra items from change `desa-prod-environments` (plan: `openspec/changes/desa-prod-environments/`). Fold these into the "Platform & tooling backlog" once `feature/client-portal` (PR #3) lands on `main`.
+Infra items from change `desa-prod-environments` (plan: `openspec/changes/archive/2026-12-08-desa-prod-environments/`). Fold these into the "Platform & tooling backlog" once `feature/client-portal` (PR #3) lands on `main`.
 
 - [x] Desa environment live (Unit 1a, 2026-12-04): Worker `zenara-website-desa` on Workers Builds (branch `desa`) + Supabase project `ndymelzwvucjbwdmfwhq`, migrations `0001`–`0005` applied — see [07-tech-architecture.md](07-tech-architecture.md) "Desa environment".
 - [x] Security fix: `_migrations` locked down (`0005_lock_migrations_table.sql`, PR #25) — RLS on, no `anon`/`authenticated` grants; applied to desa and prod 2026-12-04.
-- [ ] Unit 1b: connect prod Worker `zenara-website` to a `prod` branch (H1.7/H1.8). Until then prod deploys stay manual (`npm run cf:deploy` from a clean `main` checkout).
+- [x] Unit 1b: prod Worker `zenara-website` connected to Workers Builds on branch `prod` (2026-12-07); `prod` protected (required `checks`, no force-push/deletion). Promotion: `git push origin desa:prod`.
+- [x] Change `desa-prod-environments` completed and archived (2026-12-08): Units 1-4a shipped. Deferred to change `env-followups` (`openspec/changes/env-followups/`): Unit 4b Turnstile widget + prod fail-closed (blocked on owner approval), Unit 5 desa seed, desa Cal.com webhook, desa/prod contact + email secrets.
 - [x] Unit 2a: `migrate.mjs` now creates `_migrations` with RLS enabled from the start (follow-up to `0005`).
 
 **P1**

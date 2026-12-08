@@ -1,7 +1,7 @@
 # Deployment Environments Specification
 
 ## Purpose
-Isolated `desa` and `prod` Workers, per-env config, build-time env guard. Context: [docs/07-tech-architecture.md](../../../../../docs/07-tech-architecture.md).
+Isolated `desa` and `prod` Workers, per-env config, build-time env guard. Context: [docs/07-tech-architecture.md](../../../docs/07-tech-architecture.md).
 Verification tags: (a) Vitest, (b) CI/workflow run, (c) manual/dashboard.
 
 ## Requirements
@@ -33,19 +33,19 @@ Push to `prod` MUST deploy only `zenara-website`; push to `desa` MUST deploy onl
 - THEN the push is accepted without a PR
 
 ### Requirement: Build-time env guard
-The build MUST fail when `DEPLOY_ENV` and the Supabase project ref in `NEXT_PUBLIC_SUPABASE_URL` mismatch, or either is missing.
+The build (`npm run cf:build` -> `scripts/check-env.mjs`) MUST fail before anything is uploaded when the build-time `NEXT_PUBLIC_APP_ENV` is missing or not a registry key, when the Supabase project ref in `NEXT_PUBLIC_SUPABASE_URL` does not match that env, or when the anon key does not match it (a legacy JWT `ref` must match; an `sb_publishable_` key carries no ref, so only the URL check applies). When `WORKERS_CI_BRANCH` is present it MUST equal the env. The runtime Worker var `APP_ENV` (set in `wrangler.jsonc`) is separate and is not read by the guard.
 
 #### Scenario: Mismatch (a)
-- GIVEN `DEPLOY_ENV=desa` with the prod ref
+- GIVEN `NEXT_PUBLIC_APP_ENV=desa` with the prod ref
 - WHEN the guard runs
 - THEN it exits non-zero naming the mismatch
 
 #### Scenario: Match and missing (a)
-- GIVEN matching values, or an unset `DEPLOY_ENV`
+- GIVEN matching values, or an unset `NEXT_PUBLIC_APP_ENV`
 - WHEN the guard runs
 - THEN it exits 0, or non-zero respectively
 
 #### Scenario: Live failure (c)
-- GIVEN a desa build with prod values
+- GIVEN a desa Workers Builds build with wrong or missing env values
 - WHEN Workers Builds runs
-- THEN the build fails (one manual run)
+- THEN the build fails before upload (one manual run; accepted evidence 2026-12-07: a preview build on `zenara-website-desa` logged `env-guard: FAIL NEXT_PUBLIC_APP_ENV must be one of prod, desa (got nothing)` and uploaded nothing)

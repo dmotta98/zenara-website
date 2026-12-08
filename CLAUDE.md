@@ -16,7 +16,7 @@ Diego works on this project from multiple computers. `docs/` (committed to git) 
 
 Next.js 15 (App Router) + TypeScript + Tailwind v4, deployed on Cloudflare Workers (`@opennextjs/cloudflare`), Supabase (Postgres) as the data layer, Cal.com for booking. Full detail: [docs/07-tech-architecture.md](docs/07-tech-architecture.md).
 
-Integration branch: `main` (as of 2026-12-02 — `bendito-mockup` redesign and client-portal v1 already merged via PRs #1/#2; `bendito-mockup` is stale). Planned deploy branches `desa` (testing) and `prod` (production), cut from `main` — see [docs/07-tech-architecture.md](docs/07-tech-architecture.md) "Environments & deploy".
+Integration branch: `main` (protected: PR + `checks`). Deploy = push: `git push origin main:desa` deploys Worker `zenara-website-desa`, then `git push origin desa:prod` (fast-forward only; `prod` is protected) deploys `zenara-website` via Workers Builds. `npm run cf:deploy` is only a manual escape hatch. Details: [docs/07-tech-architecture.md](docs/07-tech-architecture.md).
 
 ## Project tooling
 
@@ -27,7 +27,7 @@ Integration branch: `main` (as of 2026-12-02 — `bendito-mockup` redesign and c
 
 ## Testing
 
-`npm test` runs the Vitest suite (`vitest run`). As of 2026-12-02 (branch `feature/client-portal`) it's 47 tests covering `lib/calcom-signature.ts`, `lib/post-booking.ts`, `lib/turnstile.ts`, `lib/supabase/middleware.ts`, `app/api/calcom-webhook`, `app/api/contact`, and `app/auth/callback` — mock Supabase/Resend/fetch/`@supabase/ssr`, keep crypto/signature logic real (see test files for the pattern). RLS itself isn't covered by Vitest (needs real Postgres) — see the manual checklist in `docs/10-data-model.md`. Extend this suite instead of skipping tests when touching those files or building Phase 4 (Mercado Pago).
+`npm test` runs the Vitest suite (`vitest run`). As of 2026-12-08 (`main`) it's ~119 tests covering `scripts/` (environment registry, env guard, migrations core, smoke/env-audit helpers), `lib/calcom-signature.ts`, `lib/post-booking.ts` (branch `feature/client-portal`), `lib/turnstile.ts`, `lib/supabase/middleware.ts`, `app/api/calcom-webhook`, `app/api/contact`, and `app/auth/callback` — mock Supabase/Resend/fetch/`@supabase/ssr`, keep crypto/signature logic real (see test files for the pattern). RLS itself isn't covered by Vitest (needs real Postgres) — see the manual checklist in `docs/10-data-model.md`. Extend this suite instead of skipping tests when touching those files or building Phase 4 (Mercado Pago).
 
 ## Known gaps as of 2026-08-13
 

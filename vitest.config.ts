@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["**/*.test.ts"],
-    exclude: ["node_modules/**", ".next/**", ".open-next/**"],
+    // .claude/** holds agent worktrees (with their own node_modules); never collect them.
+    exclude: [...configDefaults.exclude, ".next/**", ".open-next/**", ".claude/**"],
   },
 });

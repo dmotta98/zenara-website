@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
-import { ImagePlaceholder } from "@/components/ui/ImagePlaceholder";
+import { Photo } from "@/components/ui/Photo";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Sticker } from "@/components/ui/Sticker";
@@ -17,7 +17,10 @@ const minPricePerSession = Math.min(
 const trustItems = [
   { icon: <CalendarIcon className="h-5 w-5" />, label: "Turnos online" },
   { icon: <TicketIcon className="h-5 w-5" />, label: "Cuponeras flexibles" },
-  { icon: <HeartHandIcon className="h-5 w-5" />, label: "Atención personalizada" },
+  {
+    icon: <HeartHandIcon className="h-5 w-5" />,
+    label: "Atención personalizada",
+  },
   { icon: <CardIcon className="h-5 w-5" />, label: "Medios de pago" },
 ];
 
@@ -40,15 +43,13 @@ export default function HomePage() {
   return (
     <div>
       <section className="relative">
-        <ImagePlaceholder shape="rect" className="h-[420px] w-full sm:h-[520px]" />
+        <Photo slot="hero" alt="" sizes="100vw" priority shape="rect" className="h-[420px] w-full sm:h-[520px]" />
         <div className="px-6 py-6 sm:absolute sm:right-8 sm:bottom-8 sm:max-w-md sm:px-0 sm:py-0">
           <div className="rounded-3xl bg-cream/95 p-6 shadow-lg ring-1 ring-light-brown/30 backdrop-blur sm:p-8">
             <span className="font-sans text-xs font-semibold uppercase tracking-wide text-terracotta italic">
               Bienestar a tu ritmo
             </span>
-            <h1 className="mt-2 text-3xl font-semibold text-ink sm:text-4xl">
-              Bienestar con compromiso, a tu ritmo.
-            </h1>
+            <h1 className="mt-2 text-3xl font-semibold text-ink sm:text-4xl">Bienestar con compromiso, a tu ritmo.</h1>
             <p className="mt-3 text-ink/70">
               Masajes y presoterapia pensados para vos. Reservá tu turno online y armá tu propia cuponera.
             </p>
@@ -71,7 +72,13 @@ export default function HomePage() {
             const startingTier = service.tiers[0];
             return (
               <Card key={service.id}>
-                <ImagePlaceholder shape="rect" className="mb-4 h-32" />
+                <Photo
+                  slot={`service:${service.id}`}
+                  alt={service.name}
+                  sizes="(min-width: 640px) 50vw, 100vw"
+                  shape="rect"
+                  className="mb-4 h-32"
+                />
                 <h3 className="text-xl font-semibold text-ink">
                   {service.name} — {service.durationMinutes} min
                 </h3>
@@ -97,18 +104,18 @@ export default function HomePage() {
         </div>
 
         <div className="mt-10 grid gap-8 sm:grid-cols-2 sm:items-center">
-          <ImagePlaceholder shape="rect" className="h-64" />
+          <Photo slot="about" alt="Sobre Zenara" sizes="(min-width: 640px) 50vw, 100vw" shape="rect" className="h-64" />
           <div>
             <h3 className="text-xl font-semibold text-cream">Sobre Zenara</h3>
             <p className="mt-4 leading-relaxed text-cream/70">
-              Cada tratamiento es un trabajo en equipo, construido con compromiso y constancia. Si surge cualquier
-              duda o situación particular, siempre podemos conversarla para encontrar la mejor solución.
+              Cada tratamiento es un trabajo en equipo, construido con compromiso y constancia. Si surge cualquier duda
+              o situación particular, siempre podemos conversarla para encontrar la mejor solución.
             </p>
           </div>
         </div>
 
         <div className="mt-16 grid gap-8 sm:grid-cols-[1fr_1.2fr] sm:items-center">
-          <ImagePlaceholder shape="arch" className="mx-auto h-72 w-56" />
+          <Photo slot="arch" alt="" sizes="224px" shape="arch" className="mx-auto h-72 w-56" />
           <div className="grid gap-6">
             {valueProps.map((prop) => (
               <div key={prop.title}>

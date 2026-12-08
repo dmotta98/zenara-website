@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { LinkButton } from "@/components/ui/Button";
 import { AccountMenu } from "@/components/auth/AccountMenu";
 
@@ -30,7 +31,7 @@ function navLinkClass(active: boolean) {
 // session exists is decided server-side in Header.tsx (cookies() only works
 // there) and passed down as a plain boolean — the only thing this component
 // needs to know from the server.
-export function HeaderNav({ isLoggedIn }: { isLoggedIn: boolean }) {
+export function HeaderNav({ isLoggedIn, logo }: { isLoggedIn: boolean; logo: ReactNode }) {
   const pathname = usePathname();
 
   const accountSlotDesktop = isLoggedIn ? (
@@ -61,14 +62,12 @@ export function HeaderNav({ isLoggedIn }: { isLoggedIn: boolean }) {
         </nav>
 
         <Link href="/" className="flex items-center justify-center gap-3 sm:justify-self-center">
-          {/* Image fills the badge edge-to-edge instead of sitting inset on a
-              separate bg-terracotta circle: logo.png has its own solid
-              terracotta fill baked in, and it's a slightly different shade
-              (#a95f3a) than --color-terracotta (#b5643c) — inset on a
-              differently-colored circle, the square edges show through. */}
-          <span className="relative h-10 w-10 overflow-hidden rounded-full">
-            <Image src="/logo.png" alt="Zenara" fill className="object-cover" />
-          </span>
+          {/* Badge is the server-rendered <Logo /> (components/ui/Logo.tsx): it fills
+              the circle edge-to-edge instead of sitting inset on a separate
+              bg-terracotta circle, because logo.png has its own solid terracotta
+              fill (#a95f3a, not --color-terracotta #b5643c) and an inset image
+              would show square edges. */}
+          {logo}
           <span className="font-serif text-xl font-semibold text-ink">Zenara</span>
         </Link>
 

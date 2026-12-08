@@ -21,7 +21,7 @@ These don't block writing more documentation, but they block building the real t
 ## Booking (blocking the MVP going live, code already scaffolded)
 
 - [x] Cal.com confirmed as the provider.
-- [x] Cal.com account created and connected — event types for 30/50/80 min wired via `NEXT_PUBLIC_CALCOM_LINK_30/50/80` (see `wrangler.jsonc`). **Currently pointing at a test calendar, not the owner's real one** — creating/switching to the real Cal.com account+calendar is still pending and depends on the site owner, not a code change.
+- [x] Cal.com account created and connected — event types for 30/50/80 min wired via `NEXT_PUBLIC_CALCOM_LINK_30/50/80` (Workers Builds Build variables per Worker; removed from `wrangler.jsonc` 2026-12-08). **Currently pointing at a test calendar, not the owner's real one** — creating/switching to the real Cal.com account+calendar is still pending and depends on the site owner, not a code change.
 - [ ] Which calendar the owner wants connected for real availability (Google Calendar assumed) — open until the real Cal.com account exists.
 - [ ] Does "Botas" (presoterapia) need its own event type/duration distinct from the 30-min massage, or is it always bundled?
 - [ ] Cal.com webhook (`BOOKING_CREATED`/`CANCELLED`/`RESCHEDULED` → `/api/calcom-webhook`): **correction 2026-12-07** — the earlier claim that `CALCOM_WEBHOOK_SECRET` was set on both sides was wrong; no Worker had any runtime secret. The route fails closed without it, so no booking has been captured. Needs the secret on prod (and desa) plus the webhook configured in Cal.com.
@@ -51,11 +51,13 @@ These don't block writing more documentation, but they block building the real t
 - [x] Migration runner refactor (Unit 2a): `scripts/migrate.mjs` now **requires `MIGRATE_ENV`** (`desa` or `prod`) and aborts unless the `SUPABASE_DB_URL` project ref (pooler user `postgres.<ref>` or host `db.<ref>.supabase.co`) matches that env in `scripts/lib/environments.mjs`, so a desa run can never hit prod. Commands: `npm run db:migrate:desa` (uses `.env.desa.local`) and `MIGRATE_ENV=prod npm run db:migrate` (uses `.env.local`, prod DB URL). Logic is in `scripts/lib/migrations.mjs`, tested in `scripts/migrations.test.ts`. Verified 2026-12-07: desa run is a no-op (`0001`–`0005` applied).
 - [x] Supabase GitHub integration disconnected on both projects (2026-12-07, H2.1), so `_migrations` (via `scripts/migrate.mjs`) is the only ledger. GitHub Environments `desa` (branch policy `desa`, no reviewer) and `prod` (branch policy `prod`, required reviewer) created, each with secret `SUPABASE_DB_URL` = session pooler URL (H2.3).
 - [x] Migration workflow (Unit 2b): `.github/workflows/migrate.yml` migrates on push to `desa`/`prod`; prod requires the commit to be on `desa` and takes an age-encrypted `pg_dump` first (artifact, 7 days). Local commands: `npm run db:migrate:desa` or `MIGRATE_ENV=prod npm run db:migrate`.
+- [x] `scripts/migrate.mjs` TLS verification (2026-12-08): verifies chain + hostname against the committed Supabase root CA (`supabase/certs/supabase-root-ca.crt`). Verified on desa: `nothing to apply`; wrong CA, IP-instead-of-hostname and system-trust-store-only all refused. Follow-up: the prod `pg_dump` backup step in `migrate.yml` still uses libpq's `sslmode=prefer` (set `PGSSLMODE=verify-full` + `PGSSLROOTCERT`).
+- [x] `NEXT_PUBLIC_*` removed from `wrangler.jsonc` top-level `vars` (task 1.9, 2026-12-08); they live only in Workers Builds Build variables. A manual `npm run cf:deploy` needs them in the shell/`.env.local` (see docs/07).
 - [ ] H2.4: generate the age key (`age-keygen -o ~/.age/zenara-backup.txt`, private key in a password manager) and set `BACKUP_AGE_RECIPIENT` as a variable on the `prod` Environment. **Prod migrations fail until this is set** (by design).
 - [ ] Task 2.8: verify end to end (push a no-op migration touch to `desa`; push `prod` and approve; decrypt the artifact with `age -d -i`).
 - [ ] `WORKERS_CI_BRANCH` availability in Workers Builds still unverified. The Unit 3 env guard skips the branch check when it is absent (nothing blocks); the first guarded build log will show whether it is present (task 3.7).
 - [ ] Cal.com desa webhook (`<desa-url>/api/calcom-webhook` with a desa secret, task H1.5) — not confirmed.
-- [ ] Prod deploys still manual (`npm run cf:deploy` from a clean `main` checkout) until Unit 1b connects `zenara-website` to branch `prod`.
+- [x] Prod `zenara-website` connected to branch `prod` via Workers Builds (2026-12-07, see docs/07); `npm run cf:deploy` is only a manual escape hatch.
 
 ## Email delivery (blocking real launch — discovered 2026-08-13, testing the client portal)
 

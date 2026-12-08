@@ -11,6 +11,7 @@ on:
     paths:
       - "supabase/migrations/**"
       - "scripts/migrate.mjs"
+      - "supabase/certs/**"
       - "scripts/lib/**"
       - ".github/workflows/migrate.yml"
   workflow_dispatch: {}

@@ -75,10 +75,15 @@ Each output SHALL match its slot's configured aspect ratio, cropped around the s
 
 ### Requirement: No upscaling
 
-Output widths SHALL come from `[480, 960, 1600, 2400]` and SHALL be limited to widths not exceeding the cropped source width. If the cropped width is smaller than 480, one output at the native width SHALL be produced.
+Output widths SHALL come from `[480, 960, 1600, 2400]` and SHALL be limited to widths not exceeding the cropped source width. Widths SHALL also not exceed the slot's optional `maxWidth`. If no standard width remains (cropped width smaller than 480), one output at the native width SHALL be produced.
 
 #### Scenario: Small source (a)
 - GIVEN a cropped width of 1000
+- WHEN widths are selected
+- THEN widths are `[480, 960]`
+
+#### Scenario: Slot max width (a)
+- GIVEN a cropped width of 3000 and a slot `maxWidth` of 960
 - WHEN widths are selected
 - THEN widths are `[480, 960]`
 

@@ -55,9 +55,10 @@ These don't block writing more documentation, but they block building the real t
 - [x] `NEXT_PUBLIC_*` removed from `wrangler.jsonc` top-level `vars` (task 1.9, 2026-12-08); they live only in Workers Builds Build variables. A manual `npm run cf:deploy` needs them in the shell/`.env.local` (see docs/07).
 - [x] H2.4 (2026-12-07): post-quantum age key generated (private key in Diego's password manager), `BACKUP_AGE_RECIPIENT` set on the `prod` Environment; first prod backup decrypted successfully.
 - [x] Prod `pg_dump` backup step runs with `PGSSLMODE=verify-full` + `PGSSLROOTCERT` (2026-12-08). Verified on prod Migrate run 48133491693: backup (~275 KB) and migrations (`nothing to apply`) both connected with full certificate verification.
-- [ ] Task 2.8: verify end to end (push a no-op migration touch to `desa`; push `prod` and approve; decrypt the artifact with `age -d -i`).
-- [ ] `WORKERS_CI_BRANCH` availability in Workers Builds still unverified. The Unit 3 env guard skips the branch check when it is absent (nothing blocks); the first guarded build log will show whether it is present (task 3.7).
-- [ ] Cal.com desa webhook (`<desa-url>/api/calcom-webhook` with a desa secret, task H1.5) — not confirmed.
+- [x] Task 2.8 (2026-12-07): desa run (auto) and prod run (approved) both reported `nothing to apply`; the encrypted backup decrypted with `age -d -i` (see docs/11).
+- [ ] `WORKERS_CI_BRANCH` availability in Workers Builds still unverified (the 3.7 evidence build failed on `NEXT_PUBLIC_APP_ENV` first, so it did not show it). The env guard skips the branch check when absent. Carried to `openspec/changes/env-followups/`.
+- [ ] Cal.com desa webhook (`<desa-url>/api/calcom-webhook` with a desa secret, task H1.5) — not confirmed. Carried to `openspec/changes/env-followups/`.
+- [x] `prod` branch protection (H1.8/1.11, 2026-12-07): required status check `checks`, `enforce_admins` true, force-push and deletion blocked, no PR requirement; a force-push was rejected with GH006.
 - [x] Prod `zenara-website` connected to branch `prod` via Workers Builds (2026-12-07, see docs/07); `npm run cf:deploy` is only a manual escape hatch.
 
 ## Email delivery (blocking real launch — discovered 2026-08-13, testing the client portal)

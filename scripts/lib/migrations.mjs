@@ -1,7 +1,7 @@
 /**
  * Pure migration helpers (no side effects on import). The CLI in
  * scripts/migrate.mjs wires these to pg, fs and process.exit.
- * See openspec/changes/desa-prod-environments/design.md section 4.
+ * See openspec/changes/archive/2026-12-08-desa-prod-environments/design.md section 4.
  */
 
 /**

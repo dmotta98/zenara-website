@@ -47,7 +47,7 @@ The table applies to both Workers; neither uses `wrangler.jsonc` `vars` for publ
 
 ## Desa environment (live since 2026-12-04)
 
-Change `desa-prod-environments`, Unit 1a (plan: `openspec/changes/desa-prod-environments/`).
+Change `desa-prod-environments`, Unit 1a (plan: `openspec/changes/archive/2026-12-08-desa-prod-environments/`).
 
 - **Worker**: `zenara-website-desa` — https://zenara-website-desa.mottadie-go.workers.dev. Defined as `env.desa` in the single `wrangler.jsonc` (spike task 1.6 passed 2026-12-04, so no separate `wrangler.desa.jsonc` is needed).
 - **Deploy**: Cloudflare Workers Builds, connected to branch `desa` (created from `main` @ `cd440f4`). Build `npm run cf:build -- --env=desa`, deploy `npx opennextjs-cloudflare deploy --env=desa`, non-production branch builds Off. Deploy = push to `desa`. **Gotcha (2026-12-04):** the "Cloudflare Workers and Pages" GitHub App must have this repo selected (GitHub → Settings → Applications → Installed GitHub Apps → Configure → Repository access). Without it, the Worker still imports and builds once (initial clone) but never receives push events, so later pushes silently deploy nothing. **Gotcha (2026-12-07):** editing a secret in the dashboard (or `wrangler secret put`) creates a new Worker version that is not always deployed — desa kept serving the old key ("Invalid API key") until `npx wrangler versions deploy <id>@100%`; afterwards `wrangler secret put` refuses edits while the latest version is undeployed. After any secret change, check `npx wrangler deployments status --name <worker>` shows the newest version at 100%.

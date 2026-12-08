@@ -52,7 +52,7 @@ Human (prod Worker untouched throughout 1a):
 - [x] H1.2 [human] Supabase desa: Authentication → URL Configuration → Site URL = desa Worker URL; Redirect URLs += `<desa-url>/auth/callback`. Auth emails go only to Diego's inbox.
 - [x] H1.3 [human] Cloudflare: Workers & Pages → Create → Import repository → Worker `zenara-website-desa`; production branch `desa`; build `npm run cf:build -- --env=desa`; deploy `npx opennextjs-cloudflare deploy --env=desa`; Non-production branch builds Off. BLOCKS 1.6.
 - [x] H1.4 [human] Desa Worker → Settings → Build → Variables: `NEXT_PUBLIC_APP_ENV=desa`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_CALCOM_LINK_30/50/80` (test event links), `NODE_VERSION=24`. Settings → Variables and Secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CALCOM_WEBHOOK_SECRET`, `RESEND_API_KEY`, `KEEPALIVE_SECRET`, `CONTACT_INBOX_EMAIL` (Diego's inbox only). BLOCKS 1.6.
-- [ ] H1.5 [human] Cal.com: test calendar/event types; webhook → `<desa-url>/api/calcom-webhook` with a desa secret. (Not confirmed as of 2026-12-04.)
+- [ ] H1.5 [human] DEFERRED to `env-followups` (not done as of 2026-12-08; desa Cal.com calendar + webhook still open). Original: Cal.com: test calendar/event types; webhook → `<desa-url>/api/calcom-webhook` with a desa secret. (Not confirmed as of 2026-12-04.)
 - [x] H1.6 [human] GitHub: `git push origin main:desa` to create branch `desa`; add `desa` rule (open). BLOCKS 1.6 trigger.
 
 Agent 1a:
@@ -67,11 +67,15 @@ Agent 1a:
 - [x] 1.8 [agent] Record spike result and `WORKERS_CI_BRANCH` availability in docs/11; update docs/09. (`WORKERS_CI_BRANCH` availability still unverified — re-check in Unit 3.)
 
 Unit 1b (only after 1.6 passes):
-- [ ] H1.7 [human] Prod Worker `zenara-website` → Settings → Build → Variables: add the NEXT_PUBLIC set with `NEXT_PUBLIC_APP_ENV=prod`, `NODE_VERSION=24`. Then connect Git (branch `prod`, build `npm run cf:build`, deploy `npx opennextjs-cloudflare deploy`, non-production builds Off). BLOCKS 1.9.
-- [ ] H1.8 [human] GitHub: `git push origin main:prod` to create `prod`; Settings → Branches → rule `prod`: block force-push and deletion, require status check `checks`, no PR requirement.
+- [x] H1.7 [human] Prod Worker `zenara-website` → Settings → Build → Variables: add the NEXT_PUBLIC set with `NEXT_PUBLIC_APP_ENV=prod`, `NODE_VERSION=24`. Then connect Git (branch `prod`, build `npm run cf:build`, deploy `npx opennextjs-cloudflare deploy`, non-production builds Off). BLOCKS 1.9.
+  - Done 2026-12-07: prod Worker `zenara-website` connected to Workers Builds on branch `prod` with the NEXT_PUBLIC build variables (docs/07 "Prod connected").
+- [x] H1.8 [human] GitHub: `git push origin main:prod` to create `prod`; Settings → Branches → rule `prod`: block force-push and deletion, require status check `checks`, no PR requirement.
+  - Done 2026-12-07: branch `prod` exists (Workers Builds deploys from it); protection set via GitHub API: required status check `checks`, `enforce_admins` true, force-push and deletion blocked, no PR requirement.
 - [x] 1.9 [agent] RED then GREEN: extend environments test so top-level `vars` equals `{ APP_ENV: "prod" }`, then remove the `NEXT_PUBLIC` entries from `wrangler.jsonc` `vars`.
-- [ ] 1.10 [agent] Docs: docs/07 (topology, env table), docs/09, docs/11, `CLAUDE.md` (deploy = push; `cf:deploy` is a manual escape hatch). Open PR 1b (~55 lines).
-- [ ] 1.11 [human] Verify: fast-forward `main:prod` deploys only `zenara-website`; `git push --force origin prod` is rejected.
+- [x] 1.10 [agent] Docs: docs/07 (topology, env table), docs/09, docs/11, `CLAUDE.md` (deploy = push; `cf:deploy` is a manual escape hatch). Open PR 1b (~55 lines).
+  - Done: docs/07 "Desa environment"/"Prod connected" (topology, Build variables, promotion `git push origin desa:prod`, `cf:deploy` = manual escape hatch), docs/09 and docs/11 updated by PRs through #39; `CLAUDE.md` branch line corrected at archive (2026-12-08).
+- [x] 1.11 [human] Verify: fast-forward `main:prod` deploys only `zenara-website`; `git push --force origin prod` is rejected.
+  - Done 2026-12-07/08: a force-push to `prod` was rejected with GH006; every promotion `git push origin desa:prod` was a fast-forward (e.g. cc8dc88 -> 50d393a) and deployed via the prod Worker's Workers Builds (desa Worker builds only branch `desa`, non-production builds Off).
 
 ## Unit 2a: migrate.mjs refactor (PR 2a, requires 1.2 merged)
 
@@ -101,29 +105,35 @@ Unit 1b (only after 1.6 passes):
 - [x] 3.4 [agent] `.github/workflows/keepalive.yml`: `fail-fast: false`, matrix `env: [DESA, PROD]`, `secrets[format('SITE_URL_{0}', matrix.env)]`, same for secret, `curl -fsS`.
 - [x] 3.5 [agent] Docs: docs/07 (60-day idle disable, default-branch-only schedule), docs/09, docs/11. Open PR 3 (~165 lines).
 - [x] 3.6 [human] Verify: Actions → keepalive → Run workflow: both matrix jobs green; wrong secret on one job fails only that job.
-- [ ] 3.7 [human] Verify guard live: temporarily set desa `NEXT_PUBLIC_SUPABASE_URL` to the prod value, push `desa`, build fails before upload; restore and redeploy. Record in docs/11.
+- [x] 3.7 [human] Verify guard live: temporarily set desa `NEXT_PUBLIC_SUPABASE_URL` to the prod value, push `desa`, build fails before upload; restore and redeploy. Record in docs/11.
+  - Accepted 2026-12-08 (user decision) with live evidence instead of the URL-swap variant: a Workers Builds preview build on `zenara-website-desa` (2026-12-07) logged `env-guard: FAIL NEXT_PUBLIC_APP_ENV must be one of prod, desa (got nothing)` and uploaded nothing. Ref-mismatch path covered by `scripts/env-guard.test.ts`. Recorded in docs/11.
 
 ## Unit 4a: Turnstile server policy (PR 4a, no UI)
 
 - [x] 4.1 [agent] RED: extend `lib/turnstile.test.ts` (6 existing tests unchanged) for `turnstilePolicy` over the design matrix (secret set → `verify`; unset+prod+site key → `reject-misconfigured`; unset+prod+no site key → `allow-unprotected`; unset+other → `allow-unprotected`), `readTurnstileConfig`, `console.warn`/`console.error` spies, and secret set + null token → false. Spec: contact-spam-protection.
 - [x] 4.2 [agent] GREEN: add `TurnstileConfig`, `TurnstilePolicy`, `turnstilePolicy`, `readTurnstileConfig`, `verifyTurnstile(token, ip, config = readTurnstileConfig())` to `lib/turnstile.ts`. The route call site and `app/api/contact/route.test.ts` stay unchanged and green.
 - [x] 4.3 [agent] Docs: docs/07 and 09 ("do not set `TURNSTILE_SECRET_KEY` until 4b ships"; APP_ENV=prod added to wrangler vars). Caveat: desa `CONTACT_INBOX_EMAIL` is NOT set yet, so confirming it is Diego's inbox remains open (docs/09). Open PR 4a (~110 lines).
-- [ ] 4.4 [human] Verify: contact form still submits on desa and prod with no secret set; Cloudflare dashboard → Turnstile: create one widget per env with hostnames only (no secrets set).
+- [ ] 4.4 [human] DEFERRED to `env-followups` (not recorded as of 2026-12-08). Original: Verify: contact form still submits on desa and prod with no secret set; Cloudflare dashboard → Turnstile: create one widget per env with hostnames only (no secrets set).
 
 ## Unit 4b: Turnstile widget + prod fail-closed (BLOCKED on owner approval)
 
-- [ ] 4.5 [BLOCKED] [human] Owner approves the visible widget on the contact form. BLOCKS 4.6-4.9.
-- [ ] 4.6 [BLOCKED] [agent] RED: component/route tests: form sends `cf-turnstile-response`; prod missing secret → rejected.
-- [ ] 4.7 [BLOCKED] [agent] GREEN: widget in `components/contact/ContactForm.tsx`; token in the POST body.
-- [ ] 4.8 [BLOCKED] [human] Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (build variable) and `TURNSTILE_SECRET_KEY` (secret) per Worker, desa first.
-- [ ] 4.9 [BLOCKED] [agent] Docs: docs/07, 08, 09, 11.
+DEFERRED 2026-12-08 (user decision): whole unit carried to change `env-followups`.
+
+- [ ] 4.5 [DEFERRED to `env-followups`] [BLOCKED] [human] Owner approves the visible widget on the contact form. BLOCKS 4.6-4.9.
+- [ ] 4.6 [DEFERRED to `env-followups`] [BLOCKED] [agent] RED: component/route tests: form sends `cf-turnstile-response`; prod missing secret → rejected.
+- [ ] 4.7 [DEFERRED to `env-followups`] [BLOCKED] [agent] GREEN: widget in `components/contact/ContactForm.tsx`; token in the POST body.
+- [ ] 4.8 [DEFERRED to `env-followups`] [BLOCKED] [human] Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (build variable) and `TURNSTILE_SECRET_KEY` (secret) per Worker, desa first.
+- [ ] 4.9 [DEFERRED to `env-followups`] [BLOCKED] [agent] Docs: docs/07, 08, 09, 11.
 
 ## Unit 5: Desa seed (optional, PR 5)
 
-- [ ] 5.1 [agent] RED: `scripts/seed.test.ts`: prod URL aborts (even via pooler form); missing URL aborts; desa URL proceeds; synthetic data only (no real client data). Spec: desa-seed-data.
-- [ ] 5.2 [agent] GREEN: `scripts/lib/seed.mjs`, `scripts/seed-desa.mjs`, `package.json` `db:seed:desa`, reusing the registry. Docs: docs/09, 11. Open PR 5 (~140 lines).
-- [ ] 5.3 [human] Run once locally with the desa DB URL; confirm running with the prod URL aborts.
+DEFERRED 2026-12-08 (user decision): whole unit and the `desa-seed-data` spec carried to change `env-followups`; spec not merged into `openspec/specs/`.
+
+- [ ] 5.1 [agent] DEFERRED. RED: `scripts/seed.test.ts`: prod URL aborts (even via pooler form); missing URL aborts; desa URL proceeds; synthetic data only (no real client data). Spec: desa-seed-data.
+- [ ] 5.2 [agent] DEFERRED. GREEN: `scripts/lib/seed.mjs`, `scripts/seed-desa.mjs`, `package.json` `db:seed:desa`, reusing the registry. Docs: docs/09, 11. Open PR 5 (~140 lines).
+- [ ] 5.3 [human] DEFERRED. Run once locally with the desa DB URL; confirm running with the prod URL aborts.
 
 ## Closing (final PR carrying the last item, or a docs-only PR)
 
-- [ ] 6.1 [agent] docs/08 (backlog checkboxes), docs/README.md "Decisions confirmed" (desa/prod topology, Diego-only prod approver, synthetic desa data, Turnstile split), docs/11 "Accomplished"; confirm no doc claim contradicts `git log`.
+- [x] 6.1 [agent] docs/08 (backlog checkboxes), docs/README.md "Decisions confirmed" (desa/prod topology, Diego-only prod approver, synthetic desa data, Turnstile split), docs/11 "Accomplished"; confirm no doc claim contradicts `git log`.
+  - Done at archive (2026-12-08): docs/08 Unit 1b + change checkbox ticked, docs/README.md "Decisions confirmed" gained the desa/prod topology entry, docs/11 records 3.7 and the archive, docs/09 stale items reconciled.

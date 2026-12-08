@@ -23,6 +23,7 @@ Planning-only documentation for the Zenara massage-services website. **No code h
 - Booking: third-party embedded calendar (**Cal.com** recommended over Calendly), not a custom booking engine.
 - Hosting: **Cloudflare Workers** (via `@opennextjs/cloudflare`), not Vercel.
 - Database: **Supabase** (Postgres + Auth + Storage), used for what the app genuinely owns — clients and bookings synced from Cal.com — not to duplicate calendar or transaction data that Cal.com/Mercado Pago already own.
+- **Environments** (2026-12-04 → 2026-12-08, change `desa-prod-environments`): two isolated environments, each its own Cloudflare Worker + Supabase project — `desa` (testing, Worker `zenara-website-desa`, synthetic data only, never a copy of prod) and `prod` (`zenara-website`). Flow: `main` → `desa` → `prod` by fast-forward push; migrations run per env in GitHub Actions, prod only after desa and Diego's approval (sole prod approver). Turnstile is split: server policy now (Unit 4a), visible widget + prod fail-closed only after owner approval. See [07-tech-architecture.md](07-tech-architecture.md).
 - **MVP scope = catálogo + booking** (which, via a Cal.com→Supabase webhook, also delivers the client database at near-zero extra cost). Coupons, popularity ranking, Mercado Pago checkout, client portal, coupon redemption tracking, and the admin dashboard are explicit later phases — see [08-roadmap.md](08-roadmap.md).
 
 ## Cost profile

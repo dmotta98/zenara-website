@@ -16,7 +16,7 @@ Diego works on this project from multiple computers. `docs/` (committed to git) 
 
 Next.js 15 (App Router) + TypeScript + Tailwind v4, deployed on Cloudflare Workers (`@opennextjs/cloudflare`), Supabase (Postgres) as the data layer, Cal.com for booking. Full detail: [docs/07-tech-architecture.md](docs/07-tech-architecture.md).
 
-Stable branch: `bendito-mockup` (redesigned version, current baseline — not `main`).
+Integration branch: `main` (protected: PR + `checks`). Deploy = push: `git push origin main:desa` deploys Worker `zenara-website-desa`, then `git push origin desa:prod` (fast-forward only; `prod` is protected) deploys `zenara-website` via Workers Builds. `npm run cf:deploy` is only a manual escape hatch. Details: [docs/07-tech-architecture.md](docs/07-tech-architecture.md).
 
 ## Project tooling
 

@@ -47,6 +47,8 @@ These don't block writing more documentation, but they block building the real t
 
 ## Desa/prod environments (change `desa-prod-environments`, updated 2026-12-04)
 
+- [x] Supabase Auth URL Configuration per project (2026-12-08): desa Site URL `https://zenara-website-desa.mottadie-go.workers.dev` + redirect `…/**` (was the default `localhost:3000`, so magic links pointed to localhost); prod already set to the prod Worker URL. Any new environment needs this before login works.
+
 - [x] Desa Supabase project created: `ndymelzwvucjbwdmfwhq` (us-east-1, session pooler). Migrated manually 2026-12-04 with `node --env-file=.env.desa.local scripts/migrate.mjs` (`.env.desa.local` is local and gitignored, holds the desa session-pooler `SUPABASE_DB_URL`): `0001`–`0005` applied; schema, RLS, policies and `0004` column grants verified identical to prod.
 - [x] Desa Worker `zenara-website-desa` live on Workers Builds (branch `desa`). Spike (task 1.6) passed: `env.desa` in one `wrangler.jsonc` is enough — the `wrangler.desa.jsonc` fallback is not needed.
 - [x] Migration runner refactor (Unit 2a): `scripts/migrate.mjs` now **requires `MIGRATE_ENV`** (`desa` or `prod`) and aborts unless the `SUPABASE_DB_URL` project ref (pooler user `postgres.<ref>` or host `db.<ref>.supabase.co`) matches that env in `scripts/lib/environments.mjs`, so a desa run can never hit prod. Commands: `npm run db:migrate:desa` (uses `.env.desa.local`) and `MIGRATE_ENV=prod npm run db:migrate` (uses `.env.local`, prod DB URL). Logic is in `scripts/lib/migrations.mjs`, tested in `scripts/migrations.test.ts`. Verified 2026-12-07: desa run is a no-op (`0001`–`0005` applied).

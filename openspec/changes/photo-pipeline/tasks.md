@@ -38,7 +38,7 @@ Chain strategy: stacked-to-main
 
 Human (can run in parallel with PR 1, none block it):
 - [ ] H1.1 [human] Ask the owner to send the originals: AirDrop, cable, or iCloud "Original" (NOT WhatsApp, which recompresses and strips orientation/metadata). Wanted: hero, about, arch, optional page-intro and per-service photos. BLOCKS H3.1.
-- [ ] H1.2 [human] Confirm `sharp` resolves to `>= 0.34` (`npm ls sharp` after PR 2 installs it, or `npm view sharp version`): `withExif`/`withXmp` are needed by the PR 2 fixtures. BLOCKS 2.1.
+- [x] H1.2 [human] Confirm `sharp` resolves to `>= 0.34` (`npm ls sharp` after PR 2 installs it, or `npm view sharp version`): `withExif`/`withXmp` are needed by the PR 2 fixtures. BLOCKS 2.1. Resolved: sharp 0.34.5 installed in PR 2 (supports withExif/withXmp).
 
 Agent:
 - [x] 1.1 [agent] Amend `specs/photo-asset-pipeline/spec.md` (design D5 goes beyond the spec): extend "No upscaling" with "widths SHALL also not exceed the slot's optional `maxWidth`" and add a scenario "Slot max width (a): GIVEN cropped width 3000 and slot maxWidth 960 WHEN widths are selected THEN widths are `[480, 960]`". Add a matching "Slot max width" case to 1.3. Spec: PAP No upscaling.
@@ -58,7 +58,7 @@ Agent:
 
 ## Unit 2: Sharp runner + CLI (PR 2, requires PR 1 merged and H1.2)
 
-- [ ] 2.1 [agent] RED: `scripts/photos/process.test.ts` (real sharp, temp dirs from `fs.mkdtemp`; fixtures built in-test with `sharp({create})`). Cases:
+- [x] 2.1 [agent] RED: `scripts/photos/process.test.ts` (real sharp, temp dirs from `fs.mkdtemp`; fixtures built in-test with `sharp({create})`). Cases:
   - GPS fixture: `.jpeg().withExif({ IFD0, IFD3 GPS… }).withXmp(…)` → every AVIF/WebP output has no `exif`, `xmp`, `icc`, or `orientation` in `metadata()` (PAP "Metadata fully stripped", "GPS fixture").
   - Orientation-6 landscape fixture → portrait output, no orientation tag (PAP "Rotated source").
   - 3000 px source → each selected width has `.avif` and `.webp` that decode at that width (PAP "Both formats"); files are named `<stem>-<hash8>-<w>.<ext>` (design D10).
@@ -68,10 +68,10 @@ Agent:
   - HEIC: `it.runIf(process.platform === "darwin")` using `sips -s format heic` produces outputs (PAP "HEIC source converted"); injected `platform: "linux"` → error "HEIC requires macOS sips" (PAP "HEIC on a machine without sips"); injected `execFile` that throws → temp dir removed (threat row).
   - Orphan pruning removes unreferenced `public/photos/*` files after a successful run only.
   - Logo slot (`widths: [80,160]`, webp+png) output files each < 10 KB for a synthetic logo-like fixture is covered in 3.x; here assert png/webp formats are produced without avif.
-- [ ] 2.2 [agent] Add `sharp` `^0.34` to `devDependencies` (lockfile excluded from the line count).
-- [ ] 2.3 [agent] GREEN: `scripts/photos/process.mjs` `runPipeline({ config, rootDir, outDir, manifestPath, platform, execFile })`: single `.rotate().toColourspace("srgb").raw()` decode per slot, `extract` → `resize({ withoutEnlargement: true })` → encode with design D7 settings, never `withMetadata`/`keepIccProfile`; encode all variants in memory, then write (D11); HEIC via `execFile("sips", [...])` argv array into `mkdtemp` removed in `finally` (D8); write the manifest only if its bytes change; prune orphans last.
-- [ ] 2.4 [agent] `scripts/photos.mjs` thin CLI (reads `photos.config.mjs`, calls `runPipeline`, prints per-slot `skipped|generated`, exit 1 with message on error) and committed empty `lib/photos/manifest.generated.json` (`{ "version": 1, "slots": {} }`). With an empty/no-`src` config the command is a no-op.
-- [ ] 2.5 [agent] Verify: `npm test`, `npm run typecheck`; `npm run photos` runs clean on the repo (only `logo` configured: generates logo assets, confirm manifest bytes stable on a second run). Open PR 2 (~275 lines).
+- [x] 2.2 [agent] Add `sharp` `^0.34` to `devDependencies` (lockfile excluded from the line count).
+- [x] 2.3 [agent] GREEN: `scripts/photos/process.mjs` `runPipeline({ config, rootDir, outDir, manifestPath, platform, execFile })`: single `.rotate().toColourspace("srgb").raw()` decode per slot, `extract` → `resize({ withoutEnlargement: true })` → encode with design D7 settings, never `withMetadata`/`keepIccProfile`; encode all variants in memory, then write (D11); HEIC via `execFile("sips", [...])` argv array into `mkdtemp` removed in `finally` (D8); write the manifest only if its bytes change; prune orphans last.
+- [x] 2.4 [agent] `scripts/photos.mjs` thin CLI (reads `photos.config.mjs`, calls `runPipeline`, prints per-slot `skipped|generated`, exit 1 with message on error) and committed empty `lib/photos/manifest.generated.json` (`{ "version": 1, "slots": {} }`). With an empty/no-`src` config the command is a no-op.
+- [x] 2.5 [agent] Verify: `npm test`, `npm run typecheck`; `npm run photos` runs clean on the repo (only `logo` configured: generates logo assets, confirm manifest bytes stable on a second run). Open PR 2 (~275 lines).
 
 ## Unit 3: `<Photo>`, Logo, wiring, `_headers`, docs (PR 3, requires PR 2 merged)
 

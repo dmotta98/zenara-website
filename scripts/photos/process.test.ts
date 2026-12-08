@@ -6,10 +6,13 @@ import path from "node:path";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { PhotoManifest, PhotosConfig } from "../../lib/photos/types";
-// @ts-expect-error plain .mjs module without type declarations
 import { runPipeline } from "./process.mjs";
 
-type Run = (opts?: Record<string, unknown>) => Promise<{ slots: { id: string; status: string }[] }>;
+type Run = (opts: {
+  config: PhotosConfig;
+  platform?: string;
+  execFile?: (cmd: string, args: string[]) => Promise<unknown>;
+}) => ReturnType<typeof runPipeline>;
 
 let root: string;
 let outDir: string;
@@ -41,7 +44,7 @@ async function writeJpeg(name: string, width: number, height: number, orientatio
   return file;
 }
 
-const run: Run = (opts = {}) => runPipeline({ rootDir: root, outDir, manifestPath, ...opts });
+const run: Run = (opts) => runPipeline({ rootDir: root, outDir, manifestPath, ...opts });
 
 const cfg = (extra: Partial<PhotosConfig[string]> = {}): PhotosConfig[string] => ({
   src: "photos-src/a.jpg",

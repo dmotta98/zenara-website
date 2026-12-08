@@ -15,7 +15,7 @@ export const DEFAULT_FORMATS = ["avif", "webp"];
 const DEFAULT_FOCAL = { x: 0.5, y: 0.5 };
 
 /** Encoder settings (design D7); changing them must change every hash. */
-const ENCODER_SETTINGS = {
+export const ENCODER_SETTINGS = {
   avif: { quality: 50, effort: 4, chromaSubsampling: "4:2:0" },
   webp: { quality: 75, effort: 5 },
   png: { palette: true, compressionLevel: 9 },

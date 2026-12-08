@@ -93,6 +93,13 @@ zenara-website/
   assets/                          ← source brand assets (logo, coupon template, PDF, policies)
 ```
 
+## Photo pipeline
+
+- Config: `photos.config.mjs` (slots, aspect, `focal`, `src` under the gitignored `photos-src/`). Run `npm run photos` locally; it re-encodes only changed slots (AVIF + WebP, widths capped by `maxWidth`, EXIF/GPS/ICC stripped, orientation applied) into `public/photos/` and updates the committed `lib/photos/manifest.generated.json`.
+- Rendering: server component `components/ui/Photo.tsx` looks the slot up in the manifest (`lib/photos/manifest.ts`) and renders `<picture>` (`lib/photos/picture.ts`); no entry means the unchanged gradient `ImagePlaceholder`. Hero is `eager` + `fetchpriority=high`, everything else lazy. `alt` is required (`""` for decorative).
+- Header badge: `components/ui/Logo.tsx` (server) loads the `logo` slot's 80/160 px variants and is passed to the client `HeaderNav` as a prop, so the manifest is never bundled into client JS.
+- Caching: `public/_headers` sets `/photos/*` to `public, max-age=31536000, immutable` (file names carry a content hash). **Unverified on Workers/OpenNext** until `curl -I` on desa confirms it (task H3.2); if it is not honored, a follow-up adds the headers in the Worker or `next.config`.
+
 ## Not decided yet
 
 Domain name, exact fonts, Cloudflare/Supabase account ownership — see [09-open-questions.md](09-open-questions.md).

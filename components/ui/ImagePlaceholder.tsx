@@ -1,4 +1,3 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 
 type Shape = "rect" | "arch";
@@ -9,23 +8,22 @@ const shapeClasses: Record<Shape, string> = {
 };
 
 export function ImagePlaceholder({
-  src,
-  alt = "",
   shape = "rect",
   badge,
   className = "",
+  children,
 }: {
-  src?: string;
-  alt?: string;
   shape?: Shape;
   badge?: ReactNode;
   className?: string;
+  /** A real photo (`<PhotoPicture>`); the gradient stays underneath as the fallback. */
+  children?: ReactNode;
 }) {
   return (
     <div
       className={`relative overflow-hidden border border-light-brown/70 bg-gradient-to-br from-beige to-light-brown/40 ${shapeClasses[shape]} ${className}`}
     >
-      {src ? <Image src={src} alt={alt} fill className="object-cover" /> : null}
+      {children}
       {badge}
     </div>
   );

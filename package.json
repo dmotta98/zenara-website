@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "photos": "node scripts/photos.mjs",
     "test:watch": "vitest",
     "cf:build": "node scripts/check-env.mjs && opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",

@@ -54,7 +54,11 @@ describe("photo slot wiring", () => {
   it("PageIntro uses the imageSlot override, defaulting to the pageIntro slot", () => {
     getEntry.mockImplementation((slot) => (slot === "pageIntro:/servicios" ? entry : undefined));
     const html = renderToStaticMarkup(
-      createElement(PageIntro, { title: "T", withImage: true, imageSlot: "pageIntro:/servicios" }),
+      createElement(PageIntro, {
+        title: "T",
+        withImage: true,
+        imageSlot: "pageIntro:/servicios",
+      }),
     );
     expect(html).toContain("<picture>");
     const plain = renderToStaticMarkup(createElement(PageIntro, { title: "T", withImage: true }));

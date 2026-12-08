@@ -28,7 +28,13 @@ describe("Photo", () => {
   it("renders exactly the gradient placeholder when the slot has no entry", () => {
     getEntry.mockReturnValue(undefined);
     const photo = renderToStaticMarkup(
-      createElement(Photo, { slot: "about", alt: "x", sizes: "100vw", shape: "rect", className: "h-64" }),
+      createElement(Photo, {
+        slot: "about",
+        alt: "x",
+        sizes: "100vw",
+        shape: "rect",
+        className: "h-64",
+      }),
     );
     const placeholder = renderToStaticMarkup(createElement(ImagePlaceholder, { shape: "rect", className: "h-64" }));
     expect(photo).toBe(placeholder);
@@ -39,17 +45,33 @@ describe("Photo", () => {
   it("keeps the arch shape classes on the fallback", () => {
     getEntry.mockReturnValue(undefined);
     const photo = renderToStaticMarkup(
-      createElement(Photo, { slot: "arch", alt: "", sizes: "224px", shape: "arch", className: "mx-auto h-72 w-56" }),
+      createElement(Photo, {
+        slot: "arch",
+        alt: "",
+        sizes: "224px",
+        shape: "arch",
+        className: "mx-auto h-72 w-56",
+      }),
     );
     expect(photo).toBe(
-      renderToStaticMarkup(createElement(ImagePlaceholder, { shape: "arch", className: "mx-auto h-72 w-56" })),
+      renderToStaticMarkup(
+        createElement(ImagePlaceholder, {
+          shape: "arch",
+          className: "mx-auto h-72 w-56",
+        }),
+      ),
     );
   });
 
   it("renders a picture with avif and webp sources and the alt text", () => {
     getEntry.mockReturnValue(entry);
     const html = renderToStaticMarkup(
-      createElement(Photo, { slot: "about", alt: "Treatment room", sizes: "100vw", className: "h-64" }),
+      createElement(Photo, {
+        slot: "about",
+        alt: "Treatment room",
+        sizes: "100vw",
+        className: "h-64",
+      }),
     );
     expect(html).toContain("<picture>");
     expect(html).toContain('type="image/avif"');
@@ -63,7 +85,14 @@ describe("Photo", () => {
 
   it("allows an explicit empty alt and eager hero loading", () => {
     getEntry.mockReturnValue(entry);
-    const html = renderToStaticMarkup(createElement(Photo, { slot: "hero", alt: "", sizes: "100vw", priority: true }));
+    const html = renderToStaticMarkup(
+      createElement(Photo, {
+        slot: "hero",
+        alt: "",
+        sizes: "100vw",
+        priority: true,
+      }),
+    );
     expect(html).toContain('alt=""');
     expect(html).toContain('loading="eager"');
     expect(html.toLowerCase()).toContain('fetchpriority="high"');

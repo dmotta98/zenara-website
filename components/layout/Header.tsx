@@ -1,4 +1,5 @@
 import { HeaderNav } from "@/components/layout/HeaderNav";
+import { Logo } from "@/components/ui/Logo";
 import { getSupabaseSessionClient } from "@/lib/supabase/server-session";
 
 async function getCurrentUser() {
@@ -21,5 +22,5 @@ async function getCurrentUser() {
 // which needs usePathname() — lives in the client component below.
 export default async function Header() {
   const user = await getCurrentUser();
-  return <HeaderNav isLoggedIn={!!user} />;
+  return <HeaderNav isLoggedIn={!!user} logo={<Logo />} />;
 }

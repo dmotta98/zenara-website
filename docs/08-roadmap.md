@@ -7,7 +7,10 @@ Updated 2026-08-10: MVP is deployed and live. This orders the work; checkboxes b
 - [x] Cloudflare account confirmed, Worker deployed and live.
 - [x] Create Supabase project (`dtknnvtljxurtdsqpykj`) — schema migrated.
 - [x] Create Cal.com account, set up event types per duration (30/50/80 min) — connected, currently against a **test calendar**; swapping in the owner's real calendar is still pending on her.
-- [ ] Resolve the remaining blocking items in [09-open-questions.md](09-open-questions.md) (bank details, real contact info, custom domain, MP account) — content gaps can ship as placeholders, but account/credential gaps block Phases 4–5 specifically.
+- [x] Real contact info (#49, 2026-12-09) and domain `zenara-centro.com` bought (2026-12-09).
+- [x] Resend domain verified + Supabase Auth custom SMTP on desa and prod, branded auth email templates (#50) (2026-12-09).
+- [ ] Attach `zenara-centro.com` to prod and `desa.zenara-centro.com` to desa, then update Supabase Auth Site URL/redirects and the logo URL in the email templates.
+- [ ] Resolve the remaining blocking items in [09-open-questions.md](09-open-questions.md) (bank details, MP account, privacy policy, `medical_notes` consent text) — content gaps can ship as placeholders, but account/credential gaps block Phases 4–5 specifically.
 
 ## MVP — Catálogo + Booking
 
@@ -19,7 +22,7 @@ The user's own framing: this pair is "sumamente útil" on its own and is the act
 4. [x] **Booking**: Cal.com embed on Turnos ([05-booking-integration.md](05-booking-integration.md)) — code done, shows a fallback until `NEXT_PUBLIC_CALCOM_LINK` is set. Cal.com → Worker → Supabase webhook route implemented (`app/api/calcom-webhook/route.ts`), so every confirmed booking creates/updates a `clients` row and a `bookings` row ([10-data-model.md](10-data-model.md)) once the real Cal.com account/webhook exist.
 5. [x] Contacto page (form → Resend email + `contact_messages` row in Supabase) and static bank-transfer info block ([06-payments.md](06-payments.md)) — code done; bank fields are placeholders pending real data.
 6. [x] Cloudflare Turnstile support on the contact form (degrades gracefully — works without it until `TURNSTILE_SECRET_KEY` is set).
-7b. [ ] **Photo pipeline** (change `photo-pipeline`): local `npm run photos` generates AVIF/WebP + manifest, `<Photo>` renders them, gradients stay until the owner's originals arrive — code shipped; owner photos + desa visual checks pending ([11-mvp-status.md](11-mvp-status.md)).
+7b. [ ] **Photo pipeline** (change `photo-pipeline`): local `npm run photos` generates AVIF/WebP + manifest, `<Photo>` renders them, gradients stay until the owner's originals arrive — code shipped (PRs #42, #43, #45), cache headers verified on desa (H3.2), temporary low-res previews from Instagram live (#46); owner's original photos pending. Videos are phase 2 (ffmpeg + R2) ([11-mvp-status.md](11-mvp-status.md)).
 7. [x] Privacy notice covering what's collected via booking/contact (see [10-data-model.md](10-data-model.md) "Privacy note") — minimal one-liner shipped; full policy page still pending, see [09-open-questions.md](09-open-questions.md).
 8. [x] Deploy to Cloudflare — **live**. Custom domain still pending (site currently on the default Cloudflare subdomain).
 
@@ -61,7 +64,7 @@ The user's own framing: this pair is "sumamente útil" on its own and is the act
 
 ## Phase 8 — Polish & ongoing
 
-17. Responsive/mobile pass, accessibility pass (verify WCAG AA contrast on the confirmed terracotta `#B5643C` against cream/white text and backgrounds — flag if it fails, since the palette is intentionally narrow), SEO/OpenGraph.
+17. Responsive/mobile pass (started: `/servicios` overflow fix #47 and tappable cuponera rows #48, 2026-12-09), accessibility pass (verify WCAG AA contrast on the confirmed terracotta `#B5643C` against cream/white text and backgrounds — flag if it fails, since the palette is intentionally narrow), SEO/OpenGraph.
 18. Automated reminders beyond what Cal.com already sends (e.g. WhatsApp via a provider like Twilio) — real added cost, only pursue if no-shows are an actual problem.
 19. Reviews/testimonials section, if desired.
 

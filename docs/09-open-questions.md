@@ -74,7 +74,7 @@ These don't block writing more documentation, but they block building the real t
 - [ ] `RESEND_API_KEY` has never actually been set (checked `.env.local` and the code path — confirmed empty). **The Contacto form has never sent a real email**; it only saves to Supabase's `contact_messages` table and silently no-ops the email step, per its intentional graceful-degradation design. `app/api/contact/route.ts`'s `from: "Zenara <web@zenara.uy>"` is placeholder code written assuming a domain that doesn't exist yet — don't take it as evidence anything is configured.
 - [ ] Once the domain is verified in Resend: set `RESEND_API_KEY` as a Cloudflare secret (`wrangler secret put RESEND_API_KEY`) and `CONTACT_INBOX_EMAIL`, so Contacto actually emails the owner. (Neither is set on any Worker as of 2026-12-07.)
 - [x] Supabase Auth custom SMTP via Resend on desa and prod (2026-12-09): sender `Zenara <acceso@zenara-centro.com>`, API keys `supabase-desa` / `supabase-prod`. Magic-link login now works for any email (Supabase's default "team emails only" limit is gone). Limits: ~30/h (Supabase custom SMTP), 100/day and 3000/month (Resend free).
-- [x] Branded magic-link and confirm-signup templates (#50) pasted into both projects; re-paste manually on every change (`supabase/templates/README.md`). #51 (logo alt-text fallback) still open.
+- [x] Branded magic-link and confirm-signup templates (#50) pasted into both projects; re-paste manually on every change (`supabase/templates/README.md`). #51 (logo alt-text fallback, merged 2026-12-09) included; all four templates re-pasted.
 - [ ] Cloudflare Email Routing for `hola@zenara-centro.com`.
 
 ## Data/privacy (blocking the MVP's `clients` table, see [10-data-model.md](10-data-model.md))

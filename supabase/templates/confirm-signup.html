@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Confirmá tu cuenta en Zenara</title>
+</head>
+<!--
+  Brand mirror of the site (app/globals.css, components/layout/*, components/ui/*):
+  - Headings: Fraunces (site heading font), body: Hanken Grotesk. Named first so they render
+    where installed / supported; everyone else gets Georgia or the system sans stack.
+    No web fonts are loaded.
+  - Tokens: cream #F4EDE4, beige #F0E4D8, ink #2B211C, terracotta #B5643C,
+    terracotta-dark #774932, light-brown #C99B72 (borders at 20-30% over cream).
+  - Card radius 24px = Tailwind rounded-3xl (components/ui/Card.tsx).
+-->
+<body style="margin:0; padding:0; background-color:#F4EDE4; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%;">
+<!-- Preheader (hidden preview text shown in the inbox list) -->
+<div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#F4EDE4; opacity:0;">Confirmá tu email para activar tu cuenta de Zenara. El link funciona una sola vez y vence en 1 hora.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F4EDE4;">
+  <tr>
+    <td align="center" style="padding:32px 16px 40px 16px;">
+      <!-- Header: round logo badge + "Zenara" wordmark, like components/layout/HeaderNav.tsx -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px; width:100%;">
+        <tr>
+          <td align="center" style="padding:0 0 24px 0;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td valign="middle" style="padding:0 14px 0 0;">
+                  <!-- TODO: switch the logo URL to https://zenara-centro.com/photos/logo-ab095831-160.png once the custom domain is attached. -->
+                  <img src="https://zenara-website-desa.mottadie-go.workers.dev/photos/logo-ab095831-160.png" width="80" height="80" alt="Zenara" style="display:block; width:80px; height:80px; border:0; border-radius:50%; outline:none; text-decoration:none; background-color:#B5643C; color:#FFFFFF; font-family:'Fraunces', Georgia, 'Times New Roman', serif; font-size:16px;">
+                </td>
+                <td valign="middle" style="font-family:'Fraunces', Georgia, 'Times New Roman', serif; font-size:30px; line-height:1; font-weight:600; color:#2B211C;">Zenara</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+      <!-- Card: white, 24px radius, light-brown/20 ring, like components/ui/Card.tsx -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px; width:100%; background-color:#FFFFFF; border:1px solid #EBDDCD; border-radius:24px; border-collapse:separate; overflow:hidden;">
+        <!-- Intro: eyebrow + heading + description, like components/layout/PageIntro.tsx -->
+        <tr>
+          <td style="padding:40px 36px 8px 36px; font-family:'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#2B211C;">
+            <p style="margin:0 0 10px 0; font-size:12px; line-height:1.4; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#774932;">Mi cuenta</p>
+            <h1 style="margin:0 0 14px 0; font-family:'Fraunces', Georgia, 'Times New Roman', serif; font-size:30px; line-height:1.2; font-weight:600; color:#2B211C;">Confirmá tu cuenta</h1>
+            <p style="margin:0 0 32px 0; font-size:16px; line-height:1.6; color:#6B6460;">Hola, te damos la bienvenida. Confirmá que {{ .Email }} es tu email y entrá a tu nueva cuenta. No hace falta contraseña.</p>
+          </td>
+        </tr>
+        <!-- Button: rounded-full terracotta pill like components/ui/Button.tsx (primary). Bulletproof: solid bg on cell and link. -->
+        <tr>
+          <td align="center" style="padding:0 36px 32px 36px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" bgcolor="#B5643C" style="background-color:#B5643C; border-radius:999px;">
+                  <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block; padding:16px 40px; font-family:'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:20px; line-height:1.2; font-weight:bold; color:#FFFFFF; text-decoration:none; border-radius:999px; background-color:#B5643C;">Confirmar y entrar</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <!-- Fallback link and notes -->
+        <tr>
+          <td style="padding:0 36px 36px 36px; font-family:'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#6B6460;">
+            <p style="margin:0 0 8px 0; font-size:14px; line-height:1.6; color:#6B6460;">Si el botón no funciona, copiá y pegá este link en tu navegador:</p>
+            <p style="margin:0 0 24px 0; font-size:14px; line-height:1.6; word-break:break-all;"><a href="{{ .ConfirmationURL }}" target="_blank" style="color:#774932; text-decoration:underline;">{{ .ConfirmationURL }}</a></p>
+            <p style="margin:0 0 8px 0; font-size:14px; line-height:1.6; color:#6B6460;">El link funciona una sola vez y vence en 1 hora. Abrilo desde este mismo dispositivo.</p>
+            <p style="margin:0; font-size:14px; line-height:1.6; color:#6B6460;">Si no pediste este correo, ignoralo: sin confirmar, la cuenta no se activa.</p>
+          </td>
+        </tr>
+        <!-- Footer band: beige with light-brown/30 top border, like components/layout/Footer.tsx -->
+        <tr>
+          <td align="center" style="background-color:#F0E4D8; border-top:1px solid #E5D5C3; padding:24px 36px; font-family:'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:14px; line-height:1.6; color:#6B6460;">
+            <p style="margin:0 0 4px 0; font-family:'Fraunces', Georgia, 'Times New Roman', serif; font-size:16px; font-weight:600; color:#2B211C;">Zenara &middot; Pocitos &middot; Carrasco</p>
+            <p style="margin:0;"><a href="https://www.instagram.com/zenara_ccentro/" target="_blank" style="color:#774932; text-decoration:underline;">Instagram @zenara_ccentro</a></p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

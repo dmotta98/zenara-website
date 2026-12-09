@@ -98,8 +98,16 @@ zenara-website/
 - Config: `photos.config.mjs` (slots, aspect, `focal`, `src` under the gitignored `photos-src/`). Run `npm run photos` locally; it re-encodes only changed slots (AVIF + WebP, widths capped by `maxWidth`, EXIF/GPS/ICC stripped, orientation applied) into `public/photos/` and updates the committed `lib/photos/manifest.generated.json`.
 - Rendering: server component `components/ui/Photo.tsx` looks the slot up in the manifest (`lib/photos/manifest.ts`) and renders `<picture>` (`lib/photos/picture.ts`); no entry means the unchanged gradient `ImagePlaceholder`. Hero is `eager` + `fetchpriority=high`, everything else lazy. `alt` is required (`""` for decorative).
 - Header badge: `components/ui/Logo.tsx` (server) loads the `logo` slot's 80/160 px variants and is passed to the client `HeaderNav` as a prop, so the manifest is never bundled into client JS.
-- Caching: `public/_headers` sets `/photos/*` to `public, max-age=31536000, immutable` (file names carry a content hash). **Unverified on Workers/OpenNext** until `curl -I` on desa confirms it (task H3.2); if it is not honored, a follow-up adds the headers in the Worker or `next.config`.
+- Caching: `public/_headers` sets `/photos/*` to `public, max-age=31536000, immutable` (file names carry a content hash). **Verified on desa 2026-12-09** (`curl -I` on `/photos/*` returns `cache-control: public, max-age=31536000, immutable`, task H3.2 passes).
+- Source files: `photos.config.mjs` currently points at `photos-src/*.jpeg`, which exist only on Diego's main machine (gitignored). Rerunning `npm run photos` on another machine needs those files copied first. Watch for double rotation on the first real HEIC converted with `sips` (orientation may be applied twice).
+
+## Domain and auth email (2026-12-09)
+
+- Domain `zenara-centro.com` on Cloudflare Registrar, DNS on Cloudflare. Not yet attached to the Workers (pending: `zenara-centro.com` → prod `zenara-website`, `desa.zenara-centro.com` → `zenara-website-desa`).
+- Resend: domain verified (region `sa-east-1`); DNS records DKIM TXT `resend._domainkey`, CNAMEs `send` and `rsend` (DNS only, not proxied), DMARC TXT `_dmarc`.
+- Supabase Auth custom SMTP on **both** projects: `smtp.resend.com:465`, user `resend`, sender `Zenara <acceso@zenara-centro.com>`, separate Resend API keys `supabase-desa` / `supabase-prod` (Sending access only). Limits: Supabase custom-SMTP rate limit ~30 emails/h; Resend free tier 100/day, 3000/month.
+- Branded templates: `supabase/templates/{magic-link,confirm-signup}.html` are the source of truth but are **not** deployed automatically; paste them into each project's Auth → Email Templates on every change (see `supabase/templates/README.md`).
 
 ## Not decided yet
 
-Domain name, exact fonts, Cloudflare/Supabase account ownership — see [09-open-questions.md](09-open-questions.md).
+Exact fonts, Cloudflare/Supabase account ownership — see [09-open-questions.md](09-open-questions.md).

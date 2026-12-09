@@ -4,9 +4,10 @@ These don't block writing more documentation, but they block building the real t
 
 ## Content (needed for real copy, currently placeholder-able)
 
-- [ ] Business phone / WhatsApp number
+- [x] Business phone / WhatsApp number — resolved 2026-12-09: +598 93 328 612 (`lib/data/contact-info.ts`)
+- [x] Domain — `zenara-centro.com` bought on Cloudflare Registrar 2026-12-09 (Worker custom domain, Resend SMTP and Email Routing for `hola@` still pending)
 - [x] Instagram handle — resolved: `@zenara_ccentro` (`lib/data/contact-info.ts`)
-- [ ] Physical address (or confirm it's "a domicilio" / mobile-only, in which case no address is shown)
+- [x] Physical address — resolved 2026-12-09: two locations, shown as "Pocitos · Carrasco" (no street address)
 - [ ] Owner's full name and short bio/intro copy for Home "about" strip
 - [ ] Any real treatment/space photos to use (nothing in `/assets` currently besides logo + coupon template + policy screenshot + price PDF)
 

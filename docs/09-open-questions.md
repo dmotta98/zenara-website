@@ -1,21 +1,23 @@
 # Open Questions — needed before/during implementation
 
-These don't block writing more documentation, but they block building the real thing accurately. Updated 2026-08-10: password rotated, migration applied, Cloudflare deploy live, Cal.com connected (test calendar).
+These don't block writing more documentation, but they block building the real thing accurately. Updated 2026-12-09: domain bought, Resend SMTP live for Supabase Auth, real contact info, temporary photos.
 
 ## Content (needed for real copy, currently placeholder-able)
 
 - [x] Business phone / WhatsApp number — resolved 2026-12-09: +598 93 328 612 (`lib/data/contact-info.ts`)
-- [x] Domain — `zenara-centro.com` bought on Cloudflare Registrar 2026-12-09 (Worker custom domain, Resend SMTP and Email Routing for `hola@` still pending)
+- [x] Domain — `zenara-centro.com` bought on Cloudflare Registrar 2026-12-09 (Resend SMTP done 2026-12-09; Worker custom domain and Email Routing for `hola@` still pending)
 - [x] Instagram handle — resolved: `@zenara_ccentro` (`lib/data/contact-info.ts`)
 - [x] Physical address — resolved 2026-12-09: two locations, shown as "Pocitos · Carrasco" (no street address)
 - [ ] Owner's full name and short bio/intro copy for Home "about" strip
-- [ ] Any real treatment/space photos to use (nothing in `/assets` currently besides logo + coupon template + policy screenshot + price PDF)
+- [ ] Owner's original photos — temporary low-res previews from her public Instagram are live (#46, 750–1536px; hero only 960w so soft on large screens, service cards pixelated). Originals (>=1920px wide) must come via AirDrop or WhatsApp **as a document** (not a shared album or WhatsApp photo, which recompress). Videos are phase 2 (ffmpeg + R2).
+- [ ] Contact email `hola@zenara-centro.com` is a placeholder until Cloudflare Email Routing forwards it.
+- [ ] "Mi perfil" dark-brown intro band (`PageIntro tone="dark"`, `bg-ink`) — proposal awaiting owner approval.
 
 ~~Which services are "más elegidos"~~ — resolved: manual `featured` flag for MVP (`lib/data/services.ts`), replaced by real Supabase/analytics data in Phase 3 (see [08-roadmap.md](08-roadmap.md)).
 
 ## Payments (blocking for Phase 4, not the MVP)
 
-- [ ] Bank transfer details: bank name, account type, account number, alias, titular's full legal name — placeholders live in `lib/data/bank-info.ts`, all marked "Pendiente de confirmar"; **must be filled before this goes live**
+- [ ] Bank transfer details (owner is considering a payment-link service or Mercado Pago instead): bank name, account type, account number, alias, titular's full legal name — placeholders live in `lib/data/bank-info.ts`, all marked "Pendiente de confirmar"; **must be filled before this goes live**
 - [ ] Mercado Pago business account already exists, or does the owner need to create one?
 - [ ] Who holds/manages the `MP_ACCESS_TOKEN` once created — confirm the owner is comfortable generating it in her MP dashboard and sharing only via Cloudflare's secret store (never pasted into chat/committed to git)
 
@@ -23,6 +25,7 @@ These don't block writing more documentation, but they block building the real t
 
 - [x] Cal.com confirmed as the provider.
 - [x] Cal.com account created and connected — event types for 30/50/80 min wired via `NEXT_PUBLIC_CALCOM_LINK_30/50/80` (Workers Builds Build variables per Worker; removed from `wrangler.jsonc` 2026-12-08). **Currently pointing at a test calendar, not the owner's real one** — creating/switching to the real Cal.com account+calendar is still pending and depends on the site owner, not a code change.
+- [x] Booking without login (2026-12-09, owner asked): kept by design — Cal.com needs no account; the webhook links bookings to clients by email.
 - [ ] Which calendar the owner wants connected for real availability (Google Calendar assumed) — open until the real Cal.com account exists.
 - [ ] Does "Botas" (presoterapia) need its own event type/duration distinct from the 30-min massage, or is it always bundled?
 - [ ] Cal.com webhook (`BOOKING_CREATED`/`CANCELLED`/`RESCHEDULED` → `/api/calcom-webhook`): **correction 2026-12-07** — the earlier claim that `CALCOM_WEBHOOK_SECRET` was set on both sides was wrong; no Worker had any runtime secret. The route fails closed without it, so no booking has been captured. Needs the secret on prod (and desa) plus the webhook configured in Cal.com.
@@ -36,7 +39,8 @@ These don't block writing more documentation, but they block building the real t
 - [x] **Migration applied** — `supabase/migrations/0001_mvp_schema.sql` is live on the database (Session Pooler connection issue from the original dev machine was resolved).
 - [x] GitHub repo created and pushed: `github.com/dmotta98/zenara-website`. Integration branch is `main` (`bendito-mockup` merged via PR #1, client-portal v1 via PR #2 — verified 2026-12-02); `desa`/`prod` deploy branches planned, see [07-tech-architecture.md](07-tech-architecture.md).
 - [x] **Migrations `0002`–`0004` applied** — 2026-12-02: `npm run db:migrate` showed `0001`–`0003` already applied and applied `0004_restrict_client_update_columns.sql`. Verified via `information_schema`: `authenticated` has column-level `UPDATE` only on `birth_date, full_name, medical_notes, phone, sex`; no table-wide `UPDATE` for `anon`/`authenticated`.
-- [ ] Domain name to register and point at Cloudflare — site is currently live on a Cloudflare-provided subdomain. **Deliberately last** (decided 2026-12-02: paid, owner's choice).
+- [ ] Attach `zenara-centro.com` (bought 2026-12-09, Cloudflare DNS, NS `bjorn`/`liz`) to the Workers: apex → prod `zenara-website`, `desa.zenara-centro.com` → `zenara-website-desa`. Then update Supabase Auth Site URL + redirect URLs on both projects and the logo URL in `supabase/templates/*.html` (re-paste).
+- [ ] Promote desa → prod: prod still runs an older `main` (photos, mobile fixes, contact info not live) — waiting on owner OK.
 - [ ] Font choice confirmation (serif for wordmark + sans for body, per [01-brand-guide.md](01-brand-guide.md)) — code currently uses Fraunces/Nunito as a placeholder pairing
 - [x] Terracotta `#B5643C` / cream `#F4EDE4` confirmed as final by the owner.
 - [x] **`_migrations` locked down** (2026-12-04, PR #25): the table had RLS off and full `anon`/`authenticated` grants, so it was readable over the REST API with the public anon key (confirmed HTTP 200 on prod). `0005_lock_migrations_table.sql` enables RLS and revokes all from `anon`/`authenticated`; applied to desa and prod 2026-12-04, anon GET/DELETE now return 401 on both. Follow-up done (Unit 2a): `migrate.mjs` now creates `_migrations` with RLS enabled from the start.
@@ -68,15 +72,18 @@ These don't block writing more documentation, but they block building the real t
 
 ## Email delivery (blocking real launch — discovered 2026-08-13, testing the client portal)
 
-- [ ] **Register the site's own domain** (see "Infra/accounts" above) — this blocks everything below, since Resend requires DNS control of the sending domain to verify it.
-- [ ] Once registered, verify the domain in Resend (SPF/DKIM DNS records).
+- [x] Domain registered: `zenara-centro.com` (2026-12-09).
+- [x] Domain verified in Resend (2026-12-09, region `sa-east-1`; DKIM, `send`/`rsend` CNAMEs, DMARC — see docs/07).
 - [ ] `RESEND_API_KEY` has never actually been set (checked `.env.local` and the code path — confirmed empty). **The Contacto form has never sent a real email**; it only saves to Supabase's `contact_messages` table and silently no-ops the email step, per its intentional graceful-degradation design. `app/api/contact/route.ts`'s `from: "Zenara <web@zenara.uy>"` is placeholder code written assuming a domain that doesn't exist yet — don't take it as evidence anything is configured.
 - [ ] Once the domain is verified in Resend: set `RESEND_API_KEY` as a Cloudflare secret (`wrangler secret put RESEND_API_KEY`) and `CONTACT_INBOX_EMAIL`, so Contacto actually emails the owner. (Neither is set on any Worker as of 2026-12-07.)
-- [ ] Same Resend account then wires into **Supabase Authentication → SMTP Settings** (host `smtp.resend.com`, port `465`, username `resend`, password = the Resend API key) so magic-link emails aren't capped by Supabase's default low-volume email service. **Correction (2026-12-02):** the built-in service sends ~2 emails/hour and only to Supabase team-member addresses — enough for testing with team members only. Until a domain is verified in Resend and set as custom SMTP, magic-link login cannot be demoed to outsiders. Accepted consequence of doing the domain last.
+- [x] Supabase Auth custom SMTP via Resend on desa and prod (2026-12-09): sender `Zenara <acceso@zenara-centro.com>`, API keys `supabase-desa` / `supabase-prod`. Magic-link login now works for any email (Supabase's default "team emails only" limit is gone). Limits: ~30/h (Supabase custom SMTP), 100/day and 3000/month (Resend free).
+- [x] Branded magic-link and confirm-signup templates (#50) pasted into both projects; re-paste manually on every change (`supabase/templates/README.md`). #51 (logo alt-text fallback, merged 2026-12-09) included; re-pasted.
+- [ ] Cloudflare Email Routing for `hola@zenara-centro.com`.
 
 ## Data/privacy (blocking the MVP's `clients` table, see [10-data-model.md](10-data-model.md))
 
 - [x] Minimal one-line privacy notice added next to the Contacto form and Turnos page (generic "used only to respond/manage your booking, not shared with third parties").
+- [ ] Owner approval of the consent text for health notes (`medical_notes`).
 - [ ] A real privacy policy page/section is still pending — needed before launch, not just the one-liner (data retention period, deletion request process, legal business name)
 - [ ] Confirm the owner is fine with Cal.com booking data flowing into Supabase (standard for this kind of business, but it's her call as data controller)
 

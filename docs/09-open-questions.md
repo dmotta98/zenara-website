@@ -37,8 +37,7 @@ These don't block writing more documentation, but they block building the real t
 - [x] Supabase database password rotated (was pasted in chat during initial setup).
 - [x] `SUPABASE_SERVICE_ROLE_KEY` set as a Cloudflare secret on prod — **only since 2026-12-07** (earlier docs claimed it was set; it was not). This, not the DB password, is what the deployed app uses (see [07-tech-architecture.md](07-tech-architecture.md)).
 - [x] **Migration applied** — `supabase/migrations/0001_mvp_schema.sql` is live on the database (Session Pooler connection issue from the original dev machine was resolved).
-- [x] GitHub repo created and pushed: `github.com/dmotta98/zenara-website`. Integration branch is `main` (`bendito-mockup` merged via PR #1, client-portal v1 via PR #2 — verified 2026-12-02); `desa`/`prod` deploy branches planned, see [07-tech-architecture.md](07-tech-architecture.md).
-- [x] **Migrations `0002`–`0004` applied** — 2026-12-02: `npm run db:migrate` showed `0001`–`0003` already applied and applied `0004_restrict_client_update_columns.sql`. Verified via `information_schema`: `authenticated` has column-level `UPDATE` only on `birth_date, full_name, medical_notes, phone, sex`; no table-wide `UPDATE` for `anon`/`authenticated`.
+- [x] GitHub repo created and pushed: `github.com/dmotta98/zenara-website`, stable branch `bendito-mockup`.
 - [ ] Attach `zenara-centro.com` (bought 2026-12-09, Cloudflare DNS, NS `bjorn`/`liz`) to the Workers: apex → prod `zenara-website`, `desa.zenara-centro.com` → `zenara-website-desa`. Then update Supabase Auth Site URL + redirect URLs on both projects and the logo URL in `supabase/templates/*.html` (re-paste).
 - [ ] Promote desa → prod: prod still runs an older `main` (photos, mobile fixes, contact info not live) — waiting on owner OK.
 - [ ] Font choice confirmation (serif for wordmark + sans for body, per [01-brand-guide.md](01-brand-guide.md)) — code currently uses Fraunces/Nunito as a placeholder pairing
@@ -51,8 +50,6 @@ These don't block writing more documentation, but they block building the real t
   - desa `zenara-website-desa`: has `KEEPALIVE_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (`sb_secret_…`, all set 2026-12-07). **Missing:** `CALCOM_WEBHOOK_SECRET`, `RESEND_API_KEY`, `CONTACT_INBOX_EMAIL`. **Open:** desa `CONTACT_INBOX_EMAIL` must be Diego's own inbox, never the owner's; it is not set yet, so this is unconfirmed (spec scenario "Config check" stays manual until it is set).
 
 ## Desa/prod environments (change `desa-prod-environments`, updated 2026-12-04)
-
-- [x] Supabase Auth URL Configuration per project (2026-12-08): desa Site URL `https://zenara-website-desa.mottadie-go.workers.dev` + redirect `…/**` (was the default `localhost:3000`, so magic links pointed to localhost); prod already set to the prod Worker URL. Any new environment needs this before login works.
 
 - [x] Desa Supabase project created: `ndymelzwvucjbwdmfwhq` (us-east-1, session pooler). Migrated manually 2026-12-04 with `node --env-file=.env.desa.local scripts/migrate.mjs` (`.env.desa.local` is local and gitignored, holds the desa session-pooler `SUPABASE_DB_URL`): `0001`–`0005` applied; schema, RLS, policies and `0004` column grants verified identical to prod.
 - [x] Desa Worker `zenara-website-desa` live on Workers Builds (branch `desa`). Spike (task 1.6) passed: `env.desa` in one `wrangler.jsonc` is enough — the `wrangler.desa.jsonc` fallback is not needed.
@@ -77,7 +74,7 @@ These don't block writing more documentation, but they block building the real t
 - [ ] `RESEND_API_KEY` has never actually been set (checked `.env.local` and the code path — confirmed empty). **The Contacto form has never sent a real email**; it only saves to Supabase's `contact_messages` table and silently no-ops the email step, per its intentional graceful-degradation design. `app/api/contact/route.ts`'s `from: "Zenara <web@zenara.uy>"` is placeholder code written assuming a domain that doesn't exist yet — don't take it as evidence anything is configured.
 - [ ] Once the domain is verified in Resend: set `RESEND_API_KEY` as a Cloudflare secret (`wrangler secret put RESEND_API_KEY`) and `CONTACT_INBOX_EMAIL`, so Contacto actually emails the owner. (Neither is set on any Worker as of 2026-12-07.)
 - [x] Supabase Auth custom SMTP via Resend on desa and prod (2026-12-09): sender `Zenara <acceso@zenara-centro.com>`, API keys `supabase-desa` / `supabase-prod`. Magic-link login now works for any email (Supabase's default "team emails only" limit is gone). Limits: ~30/h (Supabase custom SMTP), 100/day and 3000/month (Resend free).
-- [x] Branded magic-link and confirm-signup templates (#50) pasted into both projects; re-paste manually on every change (`supabase/templates/README.md`). #51 (logo alt-text fallback, merged 2026-12-09) included; re-pasted.
+- [x] Branded magic-link and confirm-signup templates (#50) pasted into both projects; re-paste manually on every change (`supabase/templates/README.md`). #51 (logo alt-text fallback, merged 2026-12-09) included; all four templates re-pasted.
 - [ ] Cloudflare Email Routing for `hola@zenara-centro.com`.
 
 ## Data/privacy (blocking the MVP's `clients` table, see [10-data-model.md](10-data-model.md))

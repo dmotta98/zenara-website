@@ -27,7 +27,7 @@ Scope discipline: only model what's genuinely owned by this app. Calendar availa
 | `starts_at` | timestamptz | from the Cal.com webhook payload |
 | `duration_minutes` | int | |
 | `calcom_booking_uid` | text, unique | Cal.com's own booking ID, for idempotency (webhooks can retry/duplicate — upsert on this key) |
-| `status` | text | `'confirmed'` \| `'cancelled'` \| `'rescheduled'` — updated by later webhook events |
+| `status` | text | `'confirmed'` \| `'cancelled'` \| `'rescheduled'` — updated by later webhook events. Pending (unpaid, requires-confirmation) bookings are **not stored**: the webhook ignores `BOOKING_REQUESTED` and stores on `BOOKING_CREATED` (owner confirmed); `BOOKING_REJECTED` → `cancelled`. See [05-booking-integration.md](05-booking-integration.md). **Proposed migration (not written):** widen the check to `('pending','confirmed','cancelled','rescheduled','rejected')`, store `BOOKING_REQUESTED` as `pending`, `BOOKING_REJECTED` as `rejected`, and only let `BOOKING_CREATED` move `pending` → `confirmed` (optionally a `deposit_amount int`). |
 | `created_at` | timestamptz | default `now()` |
 
 ### `contact_messages`

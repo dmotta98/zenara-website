@@ -17,7 +17,12 @@ These don't block writing more documentation, but they block building the real t
 
 ## Payments (blocking for Phase 4, not the MVP)
 
-- [ ] Bank transfer details (owner is considering a payment-link service or Mercado Pago instead): bank name, account type, account number, alias, titular's full legal name — placeholders live in `lib/data/bank-info.ts`, all marked "Pendiente de confirmar"; **must be filled before this goes live**
+- [x] Payment model for bookings (owner, 2026-12-11): bank transfer only, **50% deposit (seña)**, rest paid at the session; owner confirms each booking in Cal.com after seeing the transfer. Cancellation policy (owner-confirmed): cancel/reschedule ≥ 24 h before, otherwise the seña isn't refunded; bookings made < 24 h ahead get an explicit "seña no reembolsable" notice. Receipt must be sent right after booking — without it the booking isn't confirmed. Minimum notice 2 h. Built: see [05-booking-integration.md](05-booking-integration.md) "Payment".
+- [ ] Bank details (bank, account type, currency, number, holder name) **provided by the owner** — **Diego** must set them as Workers Builds Build variables `NEXT_PUBLIC_PAYMENT_*` on desa and prod (never in the repo or docs). Alias: none provided (optional var).
+- [x] Receipt deadline (owner, 2026-12-11): immediately after booking; no receipt → not confirmed (`RECEIPT_REQUIRED_TEXT`). Open: how long she waits before rejecting an unpaid PENDING booking in Cal.com (manual).
+- [ ] Set Cal.com "Aviso mínimo" = 2 hours on the 6 event types (owner/Diego).
+- [ ] Enable Cal.com "Requiere confirmación" on the 6 event types — only after the payment panel is on prod (order in [05-booking-integration.md](05-booking-integration.md)).
+- [x] `/contacto` bank placeholders removed (2026-12-11) — replaced by a short "Pagos" note; details only appear after booking.
 - [ ] Mercado Pago business account already exists, or does the owner need to create one?
 - [ ] Who holds/manages the `MP_ACCESS_TOKEN` once created — confirm the owner is comfortable generating it in her MP dashboard and sharing only via Cloudflare's secret store (never pasted into chat/committed to git)
 

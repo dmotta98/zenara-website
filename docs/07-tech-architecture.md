@@ -96,7 +96,7 @@ zenara-website/
     data/
       services.ts                → the Service/SessionTier data from 02-services-pricing.md
       faq.ts
-      bank-info.ts
+      payment.ts
     supabase/
       client.ts                  → server-side Supabase client (service role, Worker-only)
     mercadopago.ts

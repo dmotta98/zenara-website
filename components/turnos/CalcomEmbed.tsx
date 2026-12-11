@@ -27,7 +27,7 @@ export function CalcomEmbed({
   calLink: string;
   /** Skips retyping name/email for a signed-in client (see app/turnos/page.tsx). */
   prefill?: { name?: string; email?: string };
-  /** Fires once a booking is confirmed — used to show the post-booking WhatsApp panel. */
+  /** Fires once the client books (PENDING until the owner confirms) — shows the post-booking payment panel. */
   onBookingSuccessful?: (booking: CalcomBookingSuccess) => void;
 }) {
   const [minTimeElapsed, setMinTimeElapsed] = useState(false);

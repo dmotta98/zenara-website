@@ -8,10 +8,31 @@ type CalcomWebhookPayload = {
   payload?: {
     uid?: string;
     title?: string;
+    status?: string;
     startTime?: string;
     attendees?: CalcomAttendee[];
     eventType?: { length?: number };
   };
+};
+
+type BookingStatus = "confirmed" | "cancelled" | "rescheduled";
+
+// Explicit allowlist: any other trigger (BOOKING_REQUESTED, MEETING_*,
+// payment triggers...) is acknowledged but not stored. Event types use Cal.com
+// "Requires confirmation", so the lifecycle is:
+// - BOOKING_REQUESTED: client booked, slot held, PENDING until the owner
+//   verifies the bank transfer. Not stored: `bookings.status` has no
+//   'pending' value (see docs/10-data-model.md, proposed migration).
+// - BOOKING_CREATED: fired when the owner confirms (and for any event type
+//   without confirmation) -> stored as confirmed, upserted by uid so a
+//   repeated delivery never duplicates.
+// - BOOKING_REJECTED: owner declined (e.g. no transfer) -> stored like a
+//   cancellation; the slot is free again in Cal.com.
+const STATUS_BY_TRIGGER: Record<string, BookingStatus> = {
+  BOOKING_CREATED: "confirmed",
+  BOOKING_RESCHEDULED: "rescheduled",
+  BOOKING_CANCELLED: "cancelled",
+  BOOKING_REJECTED: "cancelled",
 };
 
 export async function POST(request: Request) {
@@ -27,6 +48,13 @@ export async function POST(request: Request) {
   const event = body.triggerEvent;
   const booking = body.payload;
   const attendee = booking?.attendees?.[0];
+  const status = event ? STATUS_BY_TRIGGER[event] : undefined;
+
+  // Defensive: never record a still-unconfirmed booking as confirmed, even if
+  // a BOOKING_CREATED ever arrives with a PENDING payload.
+  if (!status || (status === "confirmed" && booking?.status?.toUpperCase() === "PENDING")) {
+    return NextResponse.json({ ok: true, skipped: true });
+  }
 
   // Only handle bookings we can attribute to a client; ignore anything else quietly.
   if (!booking?.uid || !attendee?.name) {
@@ -54,9 +82,6 @@ export async function POST(request: Request) {
     console.error("Failed to upsert client from Cal.com webhook", clientError);
     return NextResponse.json({ error: "Failed to save client" }, { status: 500 });
   }
-
-  const status =
-    event === "BOOKING_CANCELLED" ? "cancelled" : event === "BOOKING_RESCHEDULED" ? "rescheduled" : "confirmed";
 
   const { error: bookingError } = await supabase.from("bookings").upsert(
     {

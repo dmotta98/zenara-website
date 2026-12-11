@@ -102,15 +102,20 @@ export default async function TurnosPage({
           </div>
         )}
 
-        <LinkButton
-          href={contactInfo.whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          variant="secondary"
-          className="mt-6"
-        >
-          Coordinar por WhatsApp →
-        </LinkButton>
+        {/* The 2-hour minimum notice itself is configured per event type in
+            Cal.com ("Aviso mínimo"), not here; see docs/05-booking-integration.md. */}
+        <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
+          <p className="text-sm text-ink/80">¿Necesitás un turno en menos de 2 horas?</p>
+          <LinkButton
+            href={contactInfo.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="secondary"
+            className="min-h-11"
+          >
+            Escribinos por WhatsApp →
+          </LinkButton>
+        </div>
 
         <p className="mt-8 text-xs text-ink/70">
           Al reservar, tu nombre y contacto se guardan para gestionar el turno. No se comparten con terceros.

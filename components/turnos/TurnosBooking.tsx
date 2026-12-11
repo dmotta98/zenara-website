@@ -59,6 +59,8 @@ export function TurnosBooking({
     return (
       <PostBookingPanel
         serviceLabel={bookingServiceLabel(active.label, activeLocation?.location.name)}
+        durationMinutes={active.duration}
+        bookingUid={booking.uid}
         startTime={booking.startTime}
         clientName={prefill?.name}
         onReset={() => setBooking(null)}

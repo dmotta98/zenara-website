@@ -92,8 +92,9 @@ export function TurnosBooking({
         durationPills
       )}
       {/* No rounded/overflow-hidden card here: the embed auto-resizes to
-          content height, so clipping it would hide part of the calendar
-          instead of letting the page scroll naturally (see CalcomEmbed). */}
+          content height. The only clipping is CalcomEmbed's own "Ver más
+          horarios" collapse for long slot lists. key={calLink} also resets
+          that collapse when the location or duration changes. */}
       <CalcomEmbed
         key={active.calLink}
         calLink={active.calLink}

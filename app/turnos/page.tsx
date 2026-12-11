@@ -63,16 +63,17 @@ export default async function TurnosPage() {
         eyebrow="Turnos"
         title="Coordiná tu turno"
         description="Elegí el servicio y el horario que mejor te quede. Si preferís coordinar por mensaje, escribinos por WhatsApp."
+        tone="dark"
       />
 
-      <div className="mx-auto max-w-3xl px-6 pb-12">
+      <div className="mx-auto max-w-3xl px-6 pt-10 pb-12">
         {links.length > 0 ? (
           <TurnosBooking links={links} prefill={prefill} />
         ) : (
           <div className="overflow-hidden rounded-3xl ring-1 ring-light-brown/20">
             <div className="flex h-64 flex-col items-center justify-center gap-3 bg-beige px-6 text-center">
               <p className="font-medium text-ink">El calendario todavía no está conectado.</p>
-              <p className="text-sm text-ink/60">
+              <p className="text-sm text-ink/70">
                 Escribinos por WhatsApp mientras tanto y coordinamos tu turno directamente.
               </p>
             </div>
@@ -89,7 +90,7 @@ export default async function TurnosPage() {
           Coordinar por WhatsApp →
         </LinkButton>
 
-        <p className="mt-8 text-xs text-ink/50">
+        <p className="mt-8 text-xs text-ink/70">
           Al reservar, tu nombre y contacto se guardan para gestionar el turno. No se comparten con terceros.
         </p>
       </div>

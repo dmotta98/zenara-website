@@ -51,9 +51,10 @@ export default function ServiciosPage() {
         eyebrow="Servicios y precios"
         title="Elegí el servicio que mejor te quede"
         description="Todos los precios en pesos uruguayos."
+        tone="dark"
       />
 
-      <div className="mx-auto max-w-5xl px-6 pb-14">
+      <div className="mx-auto max-w-5xl px-6 pt-10 pb-14">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((service) => (
             <ServiceCard key={service.id} service={service} />

@@ -8,12 +8,12 @@ export const registry = {
   prod: {
     supabaseRef: "dtknnvtljxurtdsqpykj",
     workerName: "zenara-website",
-    siteUrl: "https://zenara-website.mottadie-go.workers.dev",
+    siteUrl: "https://zenara-centro.com",
   },
   desa: {
     supabaseRef: "ndymelzwvucjbwdmfwhq",
     workerName: "zenara-website-desa",
-    siteUrl: "https://zenara-website-desa.mottadie-go.workers.dev",
+    siteUrl: "https://desa.zenara-centro.com",
   },
 };
 

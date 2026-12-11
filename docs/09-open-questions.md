@@ -9,7 +9,7 @@ These don't block writing more documentation, but they block building the real t
 - [x] Instagram handle — resolved: `@zenara_ccentro` (`lib/data/contact-info.ts`)
 - [x] Physical address — resolved 2026-12-09: two locations, shown as "Pocitos · Carrasco" (no street address)
 - [ ] Owner's full name and short bio/intro copy for Home "about" strip
-- [ ] Owner's original photos — temporary low-res previews from her public Instagram are live (#46, 750–1536px; hero only 960w so soft on large screens, service cards pixelated). Originals (>=1920px wide) must come via AirDrop or WhatsApp **as a document** (not a shared album or WhatsApp photo, which recompress). Videos are phase 2 (ffmpeg + R2).
+- [x] Owner's original photos — live 2026-12-11 (hero, about, arch, stones full-res; service 30/50 sources are 1536/999px). Future photos must come via AirDrop or WhatsApp **as a document** (not a shared album or WhatsApp photo, which recompress). Videos are phase 2 (ffmpeg + R2).
 - [ ] Contact email `hola@zenara-centro.com` is a placeholder until Cloudflare Email Routing forwards it.
 - [ ] "Mi perfil" dark-brown intro band (`PageIntro tone="dark"`, `bg-ink`) — proposal awaiting owner approval.
 

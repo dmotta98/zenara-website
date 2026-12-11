@@ -2,7 +2,7 @@
   "version": 1,
   "slots": {
     "about": {
-      "hash": "02551c2bd564ef87ba6403c6da42b436b1b346c84246930516d0a7ee00153e70",
+      "hash": "c81e228fcef52569bec507e600ac9e2faa9a328e7d66bf35fd75e302fb82b5ac",
       "aspect": [
         3,
         2
@@ -15,30 +15,38 @@
         "avif",
         "webp"
       ],
-      "base": "/photos/about-02551c2b",
+      "base": "/photos/about-c81e228f",
       "variants": [
         {
           "width": 480,
           "height": 320
+        },
+        {
+          "width": 960,
+          "height": 640
+        },
+        {
+          "width": 1600,
+          "height": 1067
         }
       ],
-      "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACwAQCdASoQAAsAA4BaJZACdAC18owAAP7Tm5stvSRQRny7F+6kjdizjfSMrjVDe4ctlarNz4wQA9kECDuEbBkvjgekc9RWCqOIZ8ti+GCIm7KoAAA="
+      "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQAgCdASoQAAsAA4BaJbACdADhlYXImQ7AAP7rNJapDZrs34ye1yTGkHLgcviCSDZFmAMUgrAwbLrn95CgpBxYNN1n4IzDUPN7eKEfor82l1dJqvvZcFYrzHh5q+5qAAA="
     },
     "arch": {
-      "hash": "f4f3a7e6ef71c315c5bcae78b99956e5e75292a89087a10cb6027320a8ee1770",
+      "hash": "f1b3dc5ad757acd0ecc63375dde592afc041e0d0e0083aa19f3a9a9cd61e12a0",
       "aspect": [
         7,
         9
       ],
       "focal": {
-        "x": 0.45,
-        "y": 0.5
+        "x": 0.5,
+        "y": 0.6
       },
       "formats": [
         "avif",
         "webp"
       ],
-      "base": "/photos/arch-f4f3a7e6",
+      "base": "/photos/arch-f1b3dc5a",
       "variants": [
         {
           "width": 480,
@@ -49,23 +57,23 @@
           "height": 1234
         }
       ],
-      "blur": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAADwAwCdASoQABUAPu1iqU2ppaQiMAgBMB2JQBOmUABNdGmKM0PAyR9gAP5GKqpMF+NBYkFa4zJc6YNuz/RkyoUHgFc7AXzlq3tT78otFDtQeYdjQRDQOrXHkPlVSpLxE8W6/6kEf7M7WJXoS0Pg9PeYVYnnO7Ouv6AAAA=="
+      "blur": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAACQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JZACdMoAltRiW+gRXovJ7UVtThgAA/uhLSK7DC4FUfkYD3RKXLnw5azUW4jq5nz4kncg4v79lnquoOdezVdjqMf38slWGfX0VG0rq4XmNZNX5UMkamrOQu3F9lcHB5I0jY9i3djPYD+eki6BBE+6vy6ujXkPh94pWw1gm4dfZtpJDPgAAAA=="
     },
     "hero": {
-      "hash": "9ad9e50e97e19b7653f37b4e6e71d17b21a19626ca71a04868651618c43a07f1",
+      "hash": "3fddbb8bed0b013191d2066f3aa98771fe2bbc7a40d5813dc9dc5bc2e0dfd92e",
       "aspect": [
         16,
         9
       ],
       "focal": {
         "x": 0.5,
-        "y": 0.62
+        "y": 0.6
       },
       "formats": [
         "avif",
         "webp"
       ],
-      "base": "/photos/hero-9ad9e50e",
+      "base": "/photos/hero-3fddbb8b",
       "variants": [
         {
           "width": 480,
@@ -74,9 +82,17 @@
         {
           "width": 960,
           "height": 540
+        },
+        {
+          "width": 1600,
+          "height": 900
+        },
+        {
+          "width": 2400,
+          "height": 1350
         }
       ],
-      "blur": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQAgCdASoQAAkAA4BaJaACdAYuHhv4+ABAAM3Ox6Tv3YjYriQHgMAjxlDBoxst9eOiyNwj4+QkRVWJW0AtbcfrNLb5jaW7eU9D/gzUlsjvzX6W9fbW/bNfNZMAAA=="
+      "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoQAAkAA4BaJbACdAC3Eof8AAD+PGWy+8WVR0A2axP5F1pMyaZO7xyXLZM2LoD7UYomyW+wwpJIAAAA"
     },
     "logo": {
       "hash": "ab09583106714d3e2c38839191d27491dc5932855d39704028d9142cdade79d3",
@@ -105,50 +121,58 @@
       ]
     },
     "service:masaje-50": {
-      "hash": "5e46e8716ecc745c51e6690d1b32d7c1a6bf9540548169d8e21d4391bb401e67",
+      "hash": "71aa098ffe7801e7b6702aae2ae1b14c15cca3d334e253d6b1495af163ee3c4c",
       "aspect": [
         3,
         1
       ],
       "focal": {
         "x": 0.5,
-        "y": 0.5
+        "y": 0.3
       },
       "formats": [
         "avif",
         "webp"
       ],
-      "base": "/photos/service--masaje-50-5e46e871",
+      "base": "/photos/service--masaje-50-71aa098f",
       "variants": [
         {
           "width": 480,
           "height": 160
+        },
+        {
+          "width": 960,
+          "height": 320
         }
       ],
-      "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoQAAUAA4BaJbACdADo3+lWAP6rImGKPe52fwA0nDooW70iFmP/KuWeqpknP77cDbw6lfvDdwAAAA=="
+      "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAQCdASoQAAUAA4BaJbACdADG7RubMAD+hLRQWmn6yhyw7t0Skd0h+TeI1Eb4Vf+qEp5VbyzOFey/I7frXDlb6oAAAA=="
     },
     "service:masaje-80": {
-      "hash": "76241baa57599de663a355bd353d67ab95f3ed2a422977b78d71a7af9727640b",
+      "hash": "ef39ccf57ebb6d9f83d10a47940175734aea5f1681670006c73890128c481c04",
       "aspect": [
         3,
         1
       ],
       "focal": {
         "x": 0.5,
-        "y": 0.6
+        "y": 0.72
       },
       "formats": [
         "avif",
         "webp"
       ],
-      "base": "/photos/service--masaje-80-76241baa",
+      "base": "/photos/service--masaje-80-ef39ccf5",
       "variants": [
         {
           "width": 480,
           "height": 160
+        },
+        {
+          "width": 960,
+          "height": 320
         }
       ],
-      "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAQCdASoQAAUAA4BaJagCdAEe0ALjLgAA4BxLbbAFB/VGB3P3FJRhJl+cFt3QdB3UnQb7PwsAAA=="
+      "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoQAAUAA4BaJZACdAEfmdSP3hwA/mbfWVLI4kkDZv6O0SHTHU5f+nAZhAFy3Sgp+UZNSClA+q+rv/TFM0xQVRfJSdCjThAA"
     },
     "service:masaje-botas-30": {
       "hash": "146c97b1e3ae52bc0ce62995bed49b3c33d5c171a2c802a47773fa8536434546",

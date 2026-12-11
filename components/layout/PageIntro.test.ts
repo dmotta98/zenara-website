@@ -32,3 +32,21 @@ describe("PageIntro", () => {
     expect(classOfTag(html, "p")).toContain("text-cream/70");
   });
 });
+
+describe("PageIntro leading slot", () => {
+  it("renders identical markup when leading is not passed", () => {
+    const base = renderToStaticMarkup(createElement(PageIntro, { ...props, tone: "dark" }));
+    const withUndefined = renderToStaticMarkup(createElement(PageIntro, { ...props, tone: "dark", leading: undefined }));
+    expect(withUndefined).toBe(base);
+    expect(base).not.toContain("flex");
+  });
+
+  it("renders leading before the eyebrow/h1 block inside a wrapping flex row", () => {
+    const leading = createElement("span", { "data-testid": "lead" }, "AB");
+    const html = renderToStaticMarkup(createElement(PageIntro, { ...props, tone: "dark", leading }));
+    expect(html).toContain('data-testid="lead"');
+    expect(html.indexOf('data-testid="lead"')).toBeLessThan(html.indexOf("Eyebrow"));
+    expect(html.indexOf('data-testid="lead"')).toBeLessThan(html.indexOf("<h1"));
+    expect(html).toMatch(/class="flex flex-wrap items-center gap-4 sm:gap-6"/);
+  });
+});

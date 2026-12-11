@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { Card } from "@/components/ui/Card";
 import { ProfileForm } from "@/components/portal/ProfileForm";
+import { InitialsAvatar } from "@/components/portal/InitialsAvatar";
 import { BookingsList, type PortalBooking } from "@/components/portal/BookingsList";
 import { getSupabaseSessionClient } from "@/lib/supabase/server-session";
 
@@ -63,9 +64,15 @@ export default async function PortalPage() {
 
   return (
     <div>
-      <PageIntro eyebrow="Mi cuenta" title="Tu perfil" description="Tus datos y tus turnos con Zenara." />
+      <PageIntro
+        eyebrow="Mi cuenta"
+        title="Tu perfil"
+        description="Tus datos y tus turnos con Zenara."
+        tone="dark"
+        leading={<InitialsAvatar fullName={client?.full_name} email={client?.email ?? user.email} />}
+      />
 
-      <div className="mx-auto max-w-4xl px-6 pb-14">
+      <div className="mx-auto max-w-4xl px-6 pt-10 pb-14">
         {clientError ? (
           <p className="mb-6 rounded-xl border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-sm text-terracotta-dark">
             No pudimos cargar tu perfil completo. Si el problema persiste, escribinos por Contacto.

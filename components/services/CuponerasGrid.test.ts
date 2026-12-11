@@ -14,7 +14,9 @@ describe("CuponerasGrid", () => {
     expect(gridClass).toContain("grid-cols-1");
     // Desktop layout unchanged.
     expect(gridClass).toContain("sm:grid-cols-2");
-    // The 420px table floor (with its inner scroll) only applies from sm up.
-    expect(html).toContain("sm:min-w-[420px]");
+    // The 420px table floor (with its inner scroll) only applies from lg up,
+    // so the narrow 2-column cards between sm and lg never scroll sideways.
+    expect(html).toContain("lg:min-w-[420px]");
+    expect(html).not.toContain("sm:min-w-[420px]");
   });
 });

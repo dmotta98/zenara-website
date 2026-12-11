@@ -34,7 +34,8 @@ Previously the plan had zero backend data because nothing in scope needed persis
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Workers Builds Build variables | Client-side reads/writes under Row Level Security — powers the client portal (`/ingresar`, `/portal`), added `feature/client-portal` 2026-08-13. Safe to commit: RLS protects the data, not secrecy of this key. |
 | `MP_ACCESS_TOKEN` | `wrangler secret put` | Mercado Pago server-side API access |
 | `RESEND_API_KEY` | `wrangler secret put` | Contact form delivery |
-| `NEXT_PUBLIC_CALCOM_LINK_30/50/80` | Workers Builds Build variables | Cal.com booking page/embed URLs, one per duration |
+| `NEXT_PUBLIC_CALCOM_LINK_30/50/80` | Workers Builds Build variables | Cal.com booking page/embed URLs, one per duration (legacy, used only while no per-location link is set) |
+| `NEXT_PUBLIC_CALCOM_LINK_{POCITOS,CARRASCO}_{30,50,80}` | Workers Builds Build variables (optional) | Per-location Cal.com links; any one set switches `/turnos` to the location selector (see [05-booking-integration.md](05-booking-integration.md)) |
 | `CALCOM_WEBHOOK_SECRET` | `wrangler secret put` | Verify incoming Cal.com webhook signatures before writing to Supabase |
 | `TURNSTILE_SECRET_KEY` | `wrangler secret put` | Spam protection, server-side check |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Workers Builds Build variables (not set yet) | Spam protection, client-side widget |

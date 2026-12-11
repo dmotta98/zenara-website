@@ -129,6 +129,7 @@ describe("POST /api/calcom-webhook", () => {
     ["BOOKING_CANCELLED", "cancelled"],
     ["BOOKING_RESCHEDULED", "rescheduled"],
     ["BOOKING_CREATED", "confirmed"],
+    ["BOOKING_REJECTED", "cancelled"],
   ])("maps %s to status '%s'", async (triggerEvent, expectedStatus) => {
     const body = JSON.stringify({
       triggerEvent,
@@ -142,6 +143,73 @@ describe("POST /api/calcom-webhook", () => {
 
     expect(bookingsUpsert).toHaveBeenCalledWith(
       expect.objectContaining({ status: expectedStatus }),
+      { onConflict: "calcom_booking_uid" }
+    );
+  });
+
+  // Requires-confirmation event types: Cal.com sends BOOKING_REQUESTED when the
+  // client books (still PENDING) and BOOKING_CREATED once the owner confirms.
+  it.each(["BOOKING_REQUESTED", "MEETING_ENDED", "BOOKING_PAYMENT_INITIATED", undefined])(
+    "ignores trigger %s without touching Supabase",
+    async (triggerEvent) => {
+      const body = JSON.stringify({
+        triggerEvent,
+        payload: { uid: "booking-1", status: "PENDING", attendees: [{ name: "Test", email: "t@example.com" }] },
+      });
+      const signature = await signHex(body, SECRET);
+      const { client } = makeSupabaseMock();
+      vi.mocked(getSupabaseServerClient).mockReturnValue(asSupabaseClient(client));
+
+      const res = await postWebhook(body, signature);
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ ok: true, skipped: true });
+      expect(client.from).not.toHaveBeenCalled();
+    }
+  );
+
+  it("does not store a BOOKING_CREATED whose payload is still PENDING", async () => {
+    const body = JSON.stringify({
+      triggerEvent: "BOOKING_CREATED",
+      payload: { uid: "booking-1", status: "PENDING", attendees: [{ name: "Test" }] },
+    });
+    const signature = await signHex(body, SECRET);
+    const { client } = makeSupabaseMock();
+    vi.mocked(getSupabaseServerClient).mockReturnValue(asSupabaseClient(client));
+
+    const res = await postWebhook(body, signature);
+
+    expect(await res.json()).toEqual({ ok: true, skipped: true });
+    expect(client.from).not.toHaveBeenCalled();
+  });
+
+  it("stores a requested-then-confirmed booking once, as 'confirmed', keyed by uid", async () => {
+    const bookingPayload = {
+      uid: "booking-rc",
+      title: "Masaje 50 min — Pocitos",
+      startTime: "2026-12-15T14:00:00.000Z",
+      attendees: [{ name: "Ana Pérez", email: "ana@example.com" }],
+      eventType: { length: 50 },
+    };
+    const { client, bookingsUpsert } = makeSupabaseMock();
+    vi.mocked(getSupabaseServerClient).mockReturnValue(asSupabaseClient(client));
+
+    const requested = JSON.stringify({
+      triggerEvent: "BOOKING_REQUESTED",
+      payload: { ...bookingPayload, status: "PENDING" },
+    });
+    await postWebhook(requested, await signHex(requested, SECRET));
+    expect(bookingsUpsert).not.toHaveBeenCalled();
+
+    const confirmed = JSON.stringify({
+      triggerEvent: "BOOKING_CREATED",
+      payload: { ...bookingPayload, status: "ACCEPTED" },
+    });
+    await postWebhook(confirmed, await signHex(confirmed, SECRET));
+
+    expect(bookingsUpsert).toHaveBeenCalledTimes(1);
+    expect(bookingsUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({ calcom_booking_uid: "booking-rc", status: "confirmed" }),
       { onConflict: "calcom_booking_uid" }
     );
   });

@@ -34,7 +34,8 @@ Previously the plan had zero backend data because nothing in scope needed persis
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Workers Builds Build variables | Client-side reads/writes under Row Level Security — powers the client portal (`/ingresar`, `/portal`), added `feature/client-portal` 2026-08-13. Safe to commit: RLS protects the data, not secrecy of this key. |
 | `MP_ACCESS_TOKEN` | `wrangler secret put` | Mercado Pago server-side API access |
 | `RESEND_API_KEY` | `wrangler secret put` | Contact form delivery |
-| `NEXT_PUBLIC_CALCOM_LINK_30/50/80` | Workers Builds Build variables | Cal.com booking page/embed URLs, one per duration |
+| `NEXT_PUBLIC_CALCOM_LINK_30/50/80` | Workers Builds Build variables | Cal.com booking page/embed URLs, one per duration (legacy, used only while no per-location link is set) |
+| `NEXT_PUBLIC_CALCOM_LINK_{POCITOS,CARRASCO}_{30,50,80}` | Workers Builds Build variables (optional) | Per-location Cal.com links; any one set switches `/turnos` to the location selector (see [05-booking-integration.md](05-booking-integration.md)) |
 | `CALCOM_WEBHOOK_SECRET` | `wrangler secret put` | Verify incoming Cal.com webhook signatures before writing to Supabase |
 | `TURNSTILE_SECRET_KEY` | `wrangler secret put` | Spam protection, server-side check |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Workers Builds Build variables (not set yet) | Spam protection, client-side widget |
@@ -44,6 +45,16 @@ Previously the plan had zero backend data because nothing in scope needed persis
 **Correction (2026-12-07):** the "set via `wrangler secret put`" entries above were documented as done but no Worker had any runtime secret until 2026-12-07 (see [09-open-questions.md](09-open-questions.md) for what is still missing per Worker). Runtime values must be type **Secret** in the dashboard (or `wrangler secret bulk`): plain-text variables added in the dashboard are wiped by the next `wrangler deploy` from Workers Builds, and only `wrangler.jsonc` vars survive.
 
 The table applies to both Workers; neither uses `wrangler.jsonc` `vars` for public values — see below.
+
+## Environments & deploy (decided 2026-12-02 — desa live 2026-12-04, prod connection pending)
+
+- **Branches**: `main` = integration baseline. Two long-lived deploy branches cut from `main`: `desa` (testing — rebrandings, photo/video integrations, new sections) and `prod` (real production).
+- **Deploy = push to the branch**: `git push origin main:desa` to test; promote what was tested with `git push origin desa:prod` (preferred over `main:prod`, so prod gets exactly the commits that were tested).
+- **Cloudflare**: two Workers with Workers Builds — `zenara-website` (production branch `prod`) and `zenara-website-desa` (production branch `desa`), each with its own vars/secrets. **Correction (2026-12-04): the Worker is NOT connected to GitHub — there is no auto-deploy today.** Production is whatever was last deployed by hand with `npm run cf:deploy` (run from a clean, up-to-date `main` checkout, since the build reads `.env.local`). Last manual deploy: 2026-12-04, `main` @ `a6de0bc` (Next 16.4.6 security upgrade, PR #21), version `ae16c266`; previous one was 2026-08-17. How Wrangler env config interacts with OpenNext is still to be verified when implementing.
+- **Supabase**: two projects — the current one (`dtknnvtljxurtdsqpykj`) becomes prod, a new free project becomes desa. Keepalive must cover both. Migrations go to desa first, then prod.
+- **Two migration systems (found 2026-12-04, must be resolved):** the Supabase GitHub integration is connected to the repo and, on every push to `main`, tries to apply `supabase/migrations/` to the live project, tracking them in `supabase_migrations.schema_migrations` — separately from `scripts/migrate.mjs` and its `_migrations` table. It recorded `0001` (idempotent, harmless) and then fails on `0002` ("policy already exists"), so it changes nothing today and shows a red "Supabase Preview" check on `main`. Verified the live DB policies and `0004` column grants are intact. Fix when setting up desa/prod: either adopt the integration as the single system (mark `0002`–`0004` applied with `supabase migration repair --status applied`, one Supabase project per deploy branch) or disable its production deploys and keep `migrate.mjs`.
+- **Cal.com**: test calendar → desa, owner's real calendar → prod.
+- Tracked as P0 in [08-roadmap.md](08-roadmap.md) "Platform & tooling backlog".
 
 ## Desa environment (live since 2026-12-04)
 
@@ -85,7 +96,7 @@ zenara-website/
     data/
       services.ts                → the Service/SessionTier data from 02-services-pricing.md
       faq.ts
-      bank-info.ts
+      payment.ts
     supabase/
       client.ts                  → server-side Supabase client (service role, Worker-only)
     mercadopago.ts

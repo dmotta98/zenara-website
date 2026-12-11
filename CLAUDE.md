@@ -27,7 +27,7 @@ Integration branch: `main` (protected: PR + `checks`). Deploy = push: `git push 
 
 ## Testing
 
-`npm test` runs the Vitest suite (`vitest run`). As of 2026-12-08 (`main`) it's ~119 tests covering `scripts/` (environment registry, env guard, migrations core, smoke/env-audit helpers), `lib/calcom-signature.ts`, `lib/turnstile.ts`, `lib/supabase/middleware.ts`, `app/api/calcom-webhook`, `app/api/contact`, and `app/auth/callback` — mock Supabase/Resend/fetch/`@supabase/ssr`, keep crypto/signature logic real (see test files for the pattern). RLS itself isn't covered by Vitest (needs real Postgres) — see the manual checklist in `docs/10-data-model.md`. Extend this suite instead of skipping tests when touching those files or building Phase 4 (Mercado Pago).
+`npm test` runs the Vitest suite (`vitest run`). As of 2026-12-08 (`main`) it's ~119 tests covering `scripts/` (environment registry, env guard, migrations core, smoke/env-audit helpers), `lib/calcom-signature.ts`, `lib/post-booking.ts` (branch `feature/client-portal`), `lib/turnstile.ts`, `lib/supabase/middleware.ts`, `app/api/calcom-webhook`, `app/api/contact`, and `app/auth/callback` — mock Supabase/Resend/fetch/`@supabase/ssr`, keep crypto/signature logic real (see test files for the pattern). RLS itself isn't covered by Vitest (needs real Postgres) — see the manual checklist in `docs/10-data-model.md`. Extend this suite instead of skipping tests when touching those files or building Phase 4 (Mercado Pago).
 
 ## Known gaps as of 2026-08-13
 

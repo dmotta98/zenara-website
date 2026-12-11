@@ -20,12 +20,12 @@ describe("environment registry", () => {
     expect(registry.prod).toEqual({
       supabaseRef: "dtknnvtljxurtdsqpykj",
       workerName: "zenara-website",
-      siteUrl: "https://zenara-website.mottadie-go.workers.dev",
+      siteUrl: "https://zenara-centro.com",
     });
     expect(registry.desa).toEqual({
       supabaseRef: "ndymelzwvucjbwdmfwhq",
       workerName: "zenara-website-desa",
-      siteUrl: "https://zenara-website-desa.mottadie-go.workers.dev",
+      siteUrl: "https://desa.zenara-centro.com",
     });
   });
 

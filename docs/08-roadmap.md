@@ -49,10 +49,12 @@ The user's own framing: this pair is "sumamente útil" on its own and is the act
 12. [x] Supabase Auth (magic link) for clients to log in — `/ingresar` (request link) + `app/auth/callback/route.ts` (exchange code, link/create the `clients` row). Login and "registro" are the same action by design.
 13. [x] Logout (Header, redirects to home) and `middleware.ts` protecting `/portal` (redirects to `/ingresar` when there's no session).
 14. [x] `/portal`: client-facing view of their own data — profile (name/phone editable, email read-only) + próximos/pasados turnos from `bookings`, under RLS (not the service-role key). This is the feature that made real Row Level Security policies mandatory, per [10-data-model.md](10-data-model.md) — `clients_select_own`, `clients_update_own`, `bookings_select_own` (migration `0002_client_auth.sql`).
+14b. [x] Profile v2 (2026-08-17): view/edit toggle in `ProfileForm`, plus birth date, sex, and "ficha para tu sesión" (health/injury notes) fields — migration `0003_client_profile_fields.sql`. Form always pre-populates from the client's existing saved row (fetched by `auth_user_id`, same pattern as v1), so a returning client sees real saved data, not an empty form. Profile photo deferred (needs Supabase Storage — separate follow-up). `0003` is applied to the live DB (confirmed 2026-12-02 by `npm run db:migrate`, which also applied `0004_restrict_client_update_columns.sql` — see [10-data-model.md](10-data-model.md)).
+14c. [x] Post-booking panel (2026-12-02): after a Cal.com booking (`bookingSuccessfulV2` / legacy `bookingSuccessful`), `/turnos` swaps the embed for `PostBookingPanel` with a pre-filled WhatsApp link to arrange payment; a "cuponera" checkbox only changes the message text (no package validation yet). Message helpers live in `lib/post-booking.ts` with unit tests.
 15. [ ] `session_packages` table + simple owner-side form to record a purchased cuponera against a client (manual entry is fine initially; auto-creation from a Mercado Pago webhook is a nice-to-have once Phase 4 exists) — deferred out of this branch on purpose (see chat 2026-08-13: v1 scope is "datos + turnos", cuponera balance is a follow-up once this ships and gets used).
 16. [ ] "Sesiones restantes de tu cuponera" surfaced in `/portal` — blocked on #15.
-17. [ ] Manual RLS test pass against the real Supabase project (checklist in [10-data-model.md](10-data-model.md)) before merging to `bendito-mockup`.
-18. [x] Migration `0002_client_auth.sql` applied to the live database, `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_ANON_KEY` filled into `wrangler.jsonc` `vars`, and deployed (2026-08-13) — live at `https://zenara-website.mottadie-go.workers.dev`. Not yet merged to `bendito-mockup` — waiting on the RLS checklist below.
+17. [ ] Manual RLS test pass against the real Supabase project (checklist in [10-data-model.md](10-data-model.md), including step 6 for `0004`) before merging `feature/client-portal` to `main`.
+18. [x] Migration `0002_client_auth.sql` applied to the live database, `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_ANON_KEY` filled into `wrangler.jsonc` `vars`, and deployed (2026-08-13) — live at `https://zenara-website.mottadie-go.workers.dev`. Client-portal v1 (through `e3e717e`) merged to `main` via PR #2; later commits on `feature/client-portal` (profile v2, `0004`, post-booking panel) are pending a PR to `main`.
 
 ## Phase 6 — Coupon redemption tracking (advanced)
 
@@ -67,6 +69,34 @@ The user's own framing: this pair is "sumamente útil" on its own and is the act
 17. Responsive/mobile pass (started: `/servicios` overflow fix #47 and tappable cuponera rows #48, 2026-12-09), accessibility pass (verify WCAG AA contrast on the confirmed terracotta `#B5643C` against cream/white text and backgrounds — flag if it fails, since the palette is intentionally narrow), SEO/OpenGraph.
 18. Automated reminders beyond what Cal.com already sends (e.g. WhatsApp via a provider like Twilio) — real added cost, only pursue if no-shows are an actual problem.
 19. Reviews/testimonials section, if desired.
+20. Align the stack on long-term-supported versions (Node.js LTS, Next.js, React, TypeScript, Tailwind, `@opennextjs/cloudflare`, Supabase libs, Vitest) for a clean baseline. Research current LTS/support windows first, then upgrade as its own SDD change with the test suite green before and after. Also fix the docs mismatch: `package.json` pins Next `^16.3.0` while `CLAUDE.md` and [07-tech-architecture.md](07-tech-architecture.md) say Next 15. Timing not decided yet.
+
+## Platform & tooling backlog (added 2026-12-02)
+
+Not product phases — infra and tooling, prioritized. Item 20 (LTS upgrade) stays in Phase 8.
+
+**P0**
+- [ ] Create `desa`/`prod` branches + second Worker (`zenara-website-desa`) + second Supabase project, per [07-tech-architecture.md](07-tech-architecture.md) "Environments & deploy".
+- [x] PR CI workflow (2026-12-03, `.github/workflows/ci.yml`, merged via PR #4): `npm ci`, `next typegen`, typecheck, `npm test` on PRs/pushes to `main`/`desa`/`prod` (lint excluded until `eslint.config.js` exists). Note: a Supabase GitHub integration is connected to the repo and posts a "Supabase Preview" check that is skipped (branching is not on the free plan).
+
+**P1**
+- [x] GitHub hardening (2026-12-03; repo is **public**, so these are free): `main` protected (PR required, `checks` status required, admins included, no force-push/deletion); secret scanning + push protection on (0 alerts in history); Dependabot alerts + security updates on, `.github/dependabot.yml` (weekly grouped minor/patch npm, monthly Actions). Still to do: protect `desa`/`prod` once they exist.
+- [ ] Scheduled DB backup (`pg_dump` via GitHub Actions) — Supabase free tier has no backups.
+- [ ] Move deploy secrets off laptops.
+
+**P2**
+- [ ] Migrate to Supabase CLI migrations, or run `migrate.mjs` from a manual-approval GitHub Action.
+- [ ] Rename `middleware.ts` → `proxy.ts` (Next 16).
+- [ ] Bump `wrangler` `compatibility_date` (currently `2025-01-01`).
+- [ ] Fix lint (`eslint.config.js`, see `CLAUDE.md`).
+- [ ] Verify OpenNext bundle size vs. the Workers free-plan limit (sources disagree: 3 MiB compressed vs. 64 MiB).
+
+**Photos/video pipeline**
+- [ ] `npm run photos` script with `sharp`: auto-rotate, strip ALL metadata, crop to each section's aspect ratio, output AVIF + WebP at several widths into `public/`. The owner shoots on iPhone (HEIC, 3–8 MB, EXIF including GPS location — privacy risk if published raw). Owner tip: iPhone Settings → Camera → Formats → "Most Compatible" to shoot JPEG.
+- [ ] Videos (HEVC `.mov`) → MP4/H.264, hosted outside Workers static assets (25 MiB per-file limit), e.g. R2 — decide when videos arrive.
+
+**Last**
+- [ ] Custom domain + Resend SMTP for Supabase Auth — deliberately last (paid, owner's choice); see [09-open-questions.md](09-open-questions.md) "Email delivery".
 
 ## Explicitly out of scope indefinitely (unless the business genuinely grows into needing it)
 

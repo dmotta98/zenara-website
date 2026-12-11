@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { Card } from "@/components/ui/Card";
 import { PageIntro } from "@/components/layout/PageIntro";
-import { bankInfo } from "@/lib/data/bank-info";
 import { contactInfo } from "@/lib/data/contact-info";
 
 export const metadata: Metadata = {
@@ -43,31 +42,15 @@ export default function ContactoPage() {
               </ul>
             </Card>
 
+            {/* No bank details here on purpose: a transfer only makes sense
+                tied to a booking (amount + reference), which the post-booking
+                panel on /turnos shows. See docs/05-booking-integration.md. */}
             <Card>
-              <h2 className="text-lg font-semibold text-ink">Transferencia bancaria</h2>
-              <dl className="mt-3 space-y-1 text-sm text-ink/80">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-ink/50">Banco</dt>
-                  <dd>{bankInfo.bankName}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-ink/50">Tipo de cuenta</dt>
-                  <dd>{bankInfo.accountType}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-ink/50">Número de cuenta</dt>
-                  <dd>{bankInfo.accountNumber}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-ink/50">Alias</dt>
-                  <dd>{bankInfo.alias}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-ink/50">Titular</dt>
-                  <dd>{bankInfo.accountHolder}</dd>
-                </div>
-              </dl>
-              <p className="mt-4 text-xs text-ink/50">Pago con Mercado Pago disponible próximamente.</p>
+              <h2 className="text-lg font-semibold text-ink">Pagos</h2>
+              <p className="mt-3 text-sm text-ink/80">
+                Trabajamos con transferencia bancaria. Al reservar tu turno te mostramos los datos para transferir y el
+                monto de la seña.
+              </p>
             </Card>
           </div>
         </div>
